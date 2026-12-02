@@ -4,14 +4,17 @@ const REQUIRED = [
   { key: 'DIRECT_URL',   hint: 'Supabase direct DB OR pooler URL (port 6543 also acceptable for Supavisor 2.0): must end with sslmode=require' },
   { key: 'JWT_SECRET',   hint: 'Random long string. Generate with: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'base64\'))"' },
   { key: 'SUPABASE_URL', hint: 'Supabase project URL, e.g. https://<project-ref>.supabase.co' },
-  { key: 'SUPABASE_ANON_KEY', hint: 'Supabase publishable/anon key (never use the service-role key)' },
-  { key: 'SUPABASE_SERVICE_ROLE_KEY', hint: 'Server-only service-role key used to migrate existing Prisma accounts; never expose it to the browser' },
   { key: 'NEXT_PUBLIC_BASE_URL', hint: 'Canonical app URL, e.g. https://space404.vercel.app (no trailing slash)' },
   { key: 'SUPERUSER_EMAILS', hint: 'Comma-separated email address(es) that must receive superuser access' },
   { key: 'PAYSTACK_SECRET_KEY',   hint: 'sk_live_xxx or sk_test_xxx from Paystack dashboard' },
   { key: 'PAYSTACK_PUBLIC_KEY',   hint: 'pk_live_xxx or pk_test_xxx from Paystack dashboard' },
   { key: 'PAYFAST_MERCHANT_ID',   hint: 'Merchant ID from Payfast dashboard (sandbox default 10000100)' },
   { key: 'PAYFAST_MERCHANT_KEY',  hint: 'Merchant Key from Payfast dashboard (sandbox default 46f0cd694581a)' },
+];
+
+const KEY_ALIASES = [
+  { keys: ['SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_ANON_KEY', 'NEXT_PUBLIC_SUPABASE_ANON_KEY'], hint: 'Set SUPABASE_PUBLISHABLE_KEY from the Supabase API Keys page' },
+  { keys: ['SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY'], hint: 'Set the server-only SUPABASE_SECRET_KEY from the Supabase API Keys page' },
 ];
 
 const URL_REQUIREMENTS = [
@@ -27,6 +30,12 @@ for (const r of REQUIRED) {
   const v = env[r.key];
   if (!v || !String(v).trim()) {
     errors.push(`MISSING ENV: ${r.key}  -> ${r.hint}`);
+  }
+}
+
+for (const group of KEY_ALIASES) {
+  if (!group.keys.some((key) => env[key] && String(env[key]).trim())) {
+    errors.push(`MISSING ENV: one of ${group.keys.join(', ')}  -> ${group.hint}`);
   }
 }
 

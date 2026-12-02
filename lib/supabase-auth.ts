@@ -12,9 +12,13 @@ type SupabaseSession = {
 
 function configuration() {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) throw new Error('Supabase Auth is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.');
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) throw new Error('Supabase Auth is not configured. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.');
   return { url: url.replace(/\/$/, ''), key };
+}
+
+function isNewApiKey(key: string) {
+  return key.startsWith('sb_publishable_') || key.startsWith('sb_secret_');
 }
 
 async function request<T>(path: string, init: RequestInit = {}, accessToken?: string): Promise<T> {
@@ -23,7 +27,7 @@ async function request<T>(path: string, init: RequestInit = {}, accessToken?: st
     ...init,
     headers: {
       apikey: key,
-      Authorization: `Bearer ${accessToken || key}`,
+      ...((accessToken || !isNewApiKey(key)) ? { Authorization: `Bearer ${accessToken || key}` } : {}),
       'Content-Type': 'application/json',
       ...init.headers,
     },
@@ -71,12 +75,16 @@ export function isInvalidSupabaseCredentials(error: unknown) {
 
 export async function migrateLegacyUserToSupabase(email: string, password: string, name: string | null) {
   const { url } = configuration();
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) throw new Error('Legacy account migration requires SUPABASE_SERVICE_ROLE_KEY.');
+  const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) throw new Error('Legacy account migration requires SUPABASE_SECRET_KEY.');
 
   const created = await fetch(`${url}/auth/v1/admin/users`, {
     method: 'POST',
-    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' },
+    headers: {
+      apikey: serviceKey,
+      ...(!isNewApiKey(serviceKey) ? { Authorization: `Bearer ${serviceKey}` } : {}),
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify({ email, password, email_confirm: false, user_metadata: { full_name: name || '' } }),
     cache: 'no-store',
   });
@@ -98,7 +106,7 @@ export async function resendSignupConfirmation(email: string) {
   const { url, key } = configuration();
   const resend = await fetch(`${url}/auth/v1/resend`, {
     method: 'POST',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    headers: { apikey: key, ...(!isNewApiKey(key) ? { Authorization: `Bearer ${key}` } : {}), 'Content-Type': 'application/json' },
     body: JSON.stringify({ type: 'signup', email }),
     cache: 'no-store',
   });
