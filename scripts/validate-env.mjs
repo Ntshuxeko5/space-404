@@ -3,6 +3,11 @@ const REQUIRED = [
   { key: 'DATABASE_URL', hint: 'Supabase Supavisor pooler URL: postgresql://postgres.<PROJECT_REF>:<PASSWORD>@aws-1-us-east-1.pooler.supabase.com:6543/postgres?sslmode=require&pgbouncer=true' },
   { key: 'DIRECT_URL',   hint: 'Supabase direct DB OR pooler URL (port 6543 also acceptable for Supavisor 2.0): must end with sslmode=require' },
   { key: 'JWT_SECRET',   hint: 'Random long string. Generate with: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'base64\'))"' },
+  { key: 'SUPABASE_URL', hint: 'Supabase project URL, e.g. https://<project-ref>.supabase.co' },
+  { key: 'SUPABASE_ANON_KEY', hint: 'Supabase publishable/anon key (never use the service-role key)' },
+  { key: 'SUPABASE_SERVICE_ROLE_KEY', hint: 'Server-only service-role key used to migrate existing Prisma accounts; never expose it to the browser' },
+  { key: 'NEXT_PUBLIC_BASE_URL', hint: 'Canonical app URL, e.g. https://space404.vercel.app (no trailing slash)' },
+  { key: 'SUPERUSER_EMAILS', hint: 'Comma-separated email address(es) that must receive superuser access' },
   { key: 'PAYSTACK_SECRET_KEY',   hint: 'sk_live_xxx or sk_test_xxx from Paystack dashboard' },
   { key: 'PAYSTACK_PUBLIC_KEY',   hint: 'pk_live_xxx or pk_test_xxx from Paystack dashboard' },
   { key: 'PAYFAST_MERCHANT_ID',   hint: 'Merchant ID from Payfast dashboard (sandbox default 10000100)' },
@@ -23,6 +28,13 @@ for (const r of REQUIRED) {
   if (!v || !String(v).trim()) {
     errors.push(`MISSING ENV: ${r.key}  -> ${r.hint}`);
   }
+}
+
+if (env.JWT_SECRET && env.JWT_SECRET.length < 32) {
+  errors.push('INVALID JWT_SECRET: must be at least 32 characters long.');
+}
+if (env.SUPABASE_URL && !/^https:\/\//.test(env.SUPABASE_URL)) {
+  errors.push('INVALID SUPABASE_URL: use the HTTPS URL from your Supabase project settings.');
 }
 
 for (const rule of URL_REQUIREMENTS) {

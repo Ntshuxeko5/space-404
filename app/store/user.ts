@@ -6,6 +6,7 @@ type User = {
   email: string;
   name?: string;
   isAdmin: boolean;
+  isSuperuser?: boolean;
 };
 
 type UserState = {

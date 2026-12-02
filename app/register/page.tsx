@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useUserStore } from '../store/user';
 import { UserIcon, LockClosedIcon, IdentificationIcon } from '@heroicons/react/24/outline';
 
 export default function RegisterPage() {
@@ -12,10 +10,8 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [verificationSent, setVerificationSent] = useState(false);
   
-  const router = useRouter();
-  const setUser = useUserStore((state) => state.setUser);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -30,9 +26,8 @@ export default function RegisterPage() {
       
       const data = await res.json();
       
-      if (res.ok && data.token) {
-        setUser(data.user, data.token);
-        router.push('/products');
+      if (res.ok && data.verificationRequired) {
+        setVerificationSent(true);
       } else {
         setError(data.error || 'Registration failed');
       }
@@ -42,6 +37,18 @@ export default function RegisterPage() {
       setLoading(false);
     }
   };
+
+  if (verificationSent) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-32">
+        <div className="border border-luxury-brown/10 bg-white p-10 text-center shadow-2xl shadow-luxury-brown/5">
+          <h1 className="mb-5 font-serif text-3xl uppercase tracking-[0.16em] text-luxury-brown">Check your inbox</h1>
+          <p className="text-sm leading-6 text-luxury-brown/70">We sent a verification link to <strong className="break-all text-luxury-brown">{email.trim()}</strong>. Confirm your email to finish creating your account.</p>
+          <Link href="/login" className="mt-8 inline-block bg-luxury-brown px-8 py-4 text-xs font-bold uppercase tracking-widest text-white hover:bg-luxury-red">Return to sign in</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-md mx-auto px-4 py-32">
@@ -60,8 +67,9 @@ export default function RegisterPage() {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
                 placeholder="John Doe"
-                className="w-full bg-luxury-cream/5 border border-luxury-brown/10 p-4 pl-12 text-xs outline-none focus:border-luxury-red transition-colors"
+                className="w-full bg-white border border-luxury-brown/15 p-4 pl-12 text-sm text-luxury-brown outline-none focus:border-luxury-red transition-colors"
                 required
               />
             </div>
@@ -75,8 +83,9 @@ export default function RegisterPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="vault@identity.com"
-                className="w-full bg-luxury-cream/5 border border-luxury-brown/10 p-4 pl-12 text-xs outline-none focus:border-luxury-red transition-colors"
+                autoComplete="email"
+                placeholder="you@example.com"
+                className="w-full bg-white border border-luxury-brown/15 p-4 pl-12 text-sm text-luxury-brown outline-none focus:border-luxury-red transition-colors"
                 required
               />
             </div>
@@ -90,8 +99,10 @@ export default function RegisterPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full bg-luxury-cream/5 border border-luxury-brown/10 p-4 pl-12 text-xs outline-none focus:border-luxury-red transition-colors"
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                className="w-full bg-white border border-luxury-brown/15 p-4 pl-12 text-sm text-luxury-brown outline-none focus:border-luxury-red transition-colors"
                 required
               />
             </div>
@@ -108,7 +119,7 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full bg-luxury-brown text-luxury-cream py-5 text-[10px] font-bold uppercase tracking-[0.3em] hover:bg-luxury-red transition-all duration-300 disabled:opacity-50 shadow-xl shadow-luxury-brown/10"
           >
-            {loading ? 'Processing...' : 'Establish Identity'}
+            {loading ? 'Sending verification...' : 'Create account'}
           </button>
         </form>
 

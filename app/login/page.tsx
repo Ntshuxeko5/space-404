@@ -11,6 +11,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   
   const router = useRouter();
   const setUser = useUserStore((state) => state.setUser);
@@ -29,6 +30,10 @@ export default function LoginPage() {
       
       const data = await res.json();
       
+      if (res.ok && data.verificationRequired) {
+        setNotice(data.message || 'Check your email to verify your account.');
+        return;
+      }
       if (res.ok && data.token) {
         setUser(data.user, data.token);
         if (data.user.isAdmin) {
@@ -49,11 +54,12 @@ export default function LoginPage() {
   return (
     <div className="max-w-md mx-auto px-4 py-32">
       <div className="text-center mb-12">
-        <h1 className="text-4xl font-serif text-luxury-brown mb-4 uppercase tracking-[0.2em]">Identity Vault</h1>
-        <p className="text-[10px] uppercase tracking-[0.3em] text-luxury-brown/40">Secure access to your exclusive collection</p>
+        <h1 className="text-4xl font-serif text-luxury-brown mb-4 uppercase tracking-[0.2em]">Welcome back</h1>
+        <p className="text-[10px] uppercase tracking-[0.3em] text-luxury-brown/50">Sign in to your SPACE 404 account</p>
       </div>
 
-      <div className="bg-black border border-luxury-brown/10 p-10 shadow-2xl shadow-luxury-brown/5">
+      <div className="bg-white border border-luxury-brown/10 p-10 shadow-2xl shadow-luxury-brown/5">
+        {notice && <div role="status" className="mb-6 border border-green-800/20 bg-green-800/5 p-4 text-center text-xs text-green-900">{notice}</div>}
         <form onSubmit={handleSubmit} className="space-y-8">
           <div>
             <label className="block text-[9px] uppercase tracking-[0.2em] text-luxury-brown/40 mb-3 font-bold">Email Identity</label>
@@ -63,8 +69,9 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="vault@identity.com"
-                className="w-full bg-luxury-cream/5 border border-luxury-brown/10 p-4 pl-12 text-xs outline-none focus:border-luxury-red transition-colors"
+                autoComplete="email"
+                placeholder="you@example.com"
+                className="w-full bg-white border border-luxury-brown/15 p-4 pl-12 text-sm text-luxury-brown outline-none focus:border-luxury-red transition-colors"
                 required
               />
             </div>
@@ -78,8 +85,9 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full bg-luxury-cream/5 border border-luxury-brown/10 p-4 pl-12 text-xs outline-none focus:border-luxury-red transition-colors"
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                className="w-full bg-white border border-luxury-brown/15 p-4 pl-12 text-sm text-luxury-brown outline-none focus:border-luxury-red transition-colors"
                 required
               />
             </div>

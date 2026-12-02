@@ -50,7 +50,7 @@ export default function AccountPage() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-16 border-b border-luxury-brown/10 pb-12">
         <div>
           <h1 className="text-4xl font-serif text-luxury-brown mb-2 uppercase tracking-widest">Client Profile</h1>
-          <p className="text-[10px] uppercase tracking-[0.3em] text-luxury-brown/40">Established {new Date(user.id ? parseInt(user.id.substring(0, 8), 16) * 1000 : Date.now()).toLocaleDateString()}</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-luxury-brown/40">SPACE 404 member profile</p>
         </div>
         
         <div className="flex items-center gap-6">
