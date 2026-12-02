@@ -58,58 +58,58 @@ export default function LoginPage() {
         <p className="text-[10px] uppercase tracking-[0.3em] text-luxury-brown/50">Sign in to your SPACE 404 account</p>
       </div>
 
-      <div className="bg-white border border-luxury-brown/10 p-10 shadow-2xl shadow-luxury-brown/5">
-        {notice && <div role="status" className="mb-6 border border-green-800/20 bg-green-800/5 p-4 text-center text-xs text-green-900">{notice}</div>}
+      <div className="border border-white/10 bg-black p-10 shadow-2xl shadow-black/20">
+        {notice && <div role="status" className="mb-6 border border-green-300/30 bg-green-400/10 p-4 text-center text-xs text-green-100">{notice}</div>}
         <form onSubmit={handleSubmit} className="space-y-8">
           <div>
-            <label className="block text-[9px] uppercase tracking-[0.2em] text-luxury-brown/40 mb-3 font-bold">Email Identity</label>
+            <label className="mb-3 block text-[9px] font-bold uppercase tracking-[0.2em] text-luxury-cream/75">Email Identity</label>
             <div className="relative">
-              <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-luxury-brown/20" />
+              <UserIcon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-luxury-cream/55" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
                 placeholder="you@example.com"
-                className="w-full bg-white border border-luxury-brown/15 p-4 pl-12 text-sm text-luxury-brown outline-none focus:border-luxury-red transition-colors"
+                className="w-full border border-white/20 bg-black p-4 pl-12 text-sm text-white outline-none transition-colors placeholder:text-white/40 focus:border-luxury-red"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[9px] uppercase tracking-[0.2em] text-luxury-brown/40 mb-3 font-bold">Access Protocol (Password)</label>
+            <label className="mb-3 block text-[9px] font-bold uppercase tracking-[0.2em] text-luxury-cream/75">Access Protocol (Password)</label>
             <div className="relative">
-              <LockClosedIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-luxury-brown/20" />
+              <LockClosedIcon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-luxury-cream/55" />
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 placeholder="Enter your password"
-                className="w-full bg-white border border-luxury-brown/15 p-4 pl-12 text-sm text-luxury-brown outline-none focus:border-luxury-red transition-colors"
+                className="w-full border border-white/20 bg-black p-4 pl-12 text-sm text-white outline-none transition-colors placeholder:text-white/40 focus:border-luxury-red"
                 required
               />
             </div>
           </div>
 
           {error && (
-            <div className="bg-luxury-red/5 p-4 border border-luxury-red/10">
-              <p className="text-[10px] text-luxury-red uppercase tracking-widest text-center">{error}</p>
+            <div role="alert" className="border border-red-300/30 bg-red-400/10 p-4">
+              <p className="text-center text-[10px] uppercase tracking-widest text-red-200">{error}</p>
             </div>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-luxury-brown text-luxury-cream py-5 text-[10px] font-bold uppercase tracking-[0.3em] hover:bg-luxury-red transition-all duration-300 disabled:opacity-50 shadow-xl shadow-luxury-brown/10"
+          className="w-full bg-luxury-brown py-5 text-[10px] font-bold uppercase tracking-[0.3em] text-luxury-cream shadow-xl shadow-black/20 transition-all duration-300 hover:bg-luxury-red disabled:opacity-50"
           >
             {loading ? 'Verifying...' : 'Authorize Access'}
           </button>
         </form>
 
-        <div className="mt-12 pt-10 border-t border-luxury-brown/5 text-center">
-          <p className="text-[10px] text-luxury-brown/40 uppercase tracking-widest mb-4">New to the vault?</p>
+        <div className="mt-12 border-t border-white/10 pt-10 text-center">
+          <p className="mb-4 text-[10px] uppercase tracking-widest text-luxury-cream/60">New to the vault?</p>
           <Link
             href="/register"
             className="text-luxury-red font-bold uppercase tracking-widest text-[10px] hover:underline"

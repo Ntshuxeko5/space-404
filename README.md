@@ -30,6 +30,8 @@ Customer passwords and email verification are handled by Supabase Auth. Set thes
 
 The Admin login page and customer login page both use `/api/auth?action=login`. Admin access is assigned only to addresses in `ADMIN_EMAILS` or `SUPERUSER_EMAILS`, plus legacy database users already marked as admins. A legacy account's old password is verified once against the existing Prisma hash; the account is then moved to Supabase and must verify its email before it can sign in. Public signup never grants administrative privileges.
 
+There is no default admin or superuser password. New administrators create an account at `/register` and verify its email; their email must be listed in `ADMIN_EMAILS` or `SUPERUSER_EMAILS` before they can access the admin area. Existing Prisma admins use their existing password for the first migration and must verify the email link before signing in again.
+
 ### 2. Installation
 ```bash
 npm install

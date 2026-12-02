@@ -44,24 +44,24 @@ export default function AdminLoginPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-28">
       <div className="mb-10 text-center">
-        <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-luxury-brown/50">SPACE 404 · CONTROL</p>
+        <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-luxury-brown/60">SPACE 404 · CONTROL</p>
         <h1 className="font-serif text-3xl uppercase tracking-[0.16em] text-luxury-brown">Admin sign in</h1>
       </div>
-      <form onSubmit={handleSubmit} className="space-y-6 border border-luxury-brown/10 bg-white p-8 shadow-xl">
+      <form onSubmit={handleSubmit} className="space-y-6 border border-white/10 bg-black p-8 text-white shadow-xl shadow-black/20">
         <div>
-          <label htmlFor="admin-email" className="mb-2 block text-[10px] font-bold uppercase tracking-widest text-luxury-brown/60">Email</label>
-          <input id="admin-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="admin@example.com" className="w-full border border-luxury-brown/15 bg-white p-4 text-sm text-luxury-brown outline-none focus:border-luxury-red" />
+          <label htmlFor="admin-email" className="mb-2 block text-[10px] font-bold uppercase tracking-widest text-luxury-cream/75">Email</label>
+          <input id="admin-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="admin@example.com" className="w-full border border-white/20 bg-black p-4 text-sm text-white outline-none placeholder:text-white/40 focus:border-luxury-red" />
         </div>
         <div>
-          <label htmlFor="admin-password" className="mb-2 block text-[10px] font-bold uppercase tracking-widest text-luxury-brown/60">Password</label>
-          <input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" className="w-full border border-luxury-brown/15 bg-white p-4 text-sm text-luxury-brown outline-none focus:border-luxury-red" />
+          <label htmlFor="admin-password" className="mb-2 block text-[10px] font-bold uppercase tracking-widest text-luxury-cream/75">Password</label>
+          <input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" className="w-full border border-white/20 bg-black p-4 text-sm text-white outline-none placeholder:text-white/40 focus:border-luxury-red" />
         </div>
-        {error && <p role="alert" className="border border-luxury-red/20 bg-luxury-red/5 p-3 text-center text-xs text-luxury-red">{error}</p>}
-        {notice && <p role="status" className="border border-green-800/20 bg-green-800/5 p-3 text-center text-xs text-green-900">{notice}</p>}
+        {error && <p role="alert" className="border border-red-300/30 bg-red-400/10 p-3 text-center text-xs text-red-200">{error}</p>}
+        {notice && <p role="status" className="border border-green-300/30 bg-green-400/10 p-3 text-center text-xs text-green-100">{notice}</p>}
         <button type="submit" disabled={loading} className="w-full bg-luxury-brown py-4 text-xs font-bold uppercase tracking-[0.2em] text-white transition-colors hover:bg-luxury-red disabled:opacity-50">{loading ? 'Signing in…' : 'Sign in to admin'}</button>
-        <p className="text-center text-xs text-luxury-brown/50">Administrator access is restricted to approved accounts.</p>
+        <p className="text-center text-xs text-luxury-cream/65">Administrator access is restricted to approved accounts.</p>
       </form>
-      <p className="mt-6 text-center text-xs text-luxury-brown/60"><Link href="/login" className="underline hover:text-luxury-red">Return to customer sign in</Link></p>
+      <p className="mt-6 text-center text-xs text-luxury-brown/70"><Link href="/login" className="underline hover:text-luxury-red">Return to customer sign in</Link></p>
     </div>
   );
 }
