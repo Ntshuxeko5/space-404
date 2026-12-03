@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowDownIcon, ArrowUpRightIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import HeroVisual from './components/HeroVisual';
 
 const categories = [
   { label: 'T-shirts', slug: 'tees', number: '01', tone: 'from-[#d8d3c9] via-[#b7b0a4] to-[#928b80]' },
@@ -23,22 +24,7 @@ export default function Home() {
           <div className="mt-14 flex items-center gap-4 text-[10px] font-medium uppercase tracking-[0.14em] text-black/45"><ArrowDownIcon className="h-4 w-4" /> Scroll to explore</div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[540px]">
-          <div className="relative aspect-[0.92] overflow-hidden bg-[#171717] text-white">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_65%_40%,rgba(166,33,50,0.62),transparent_40%),linear-gradient(145deg,#262524_0%,#0b0b0b_72%)]" />
-            <div className="absolute -right-12 top-10 h-[74%] w-[74%] rounded-full border border-white/15" />
-            <div className="absolute -right-3 top-[18%] h-[57%] w-[57%] rounded-full border border-white/10" />
-            <div className="absolute left-7 top-7 flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] text-white/55 sm:left-10 sm:top-10"><span className="h-1.5 w-1.5 rounded-full bg-[#e0a6a5]" /> New season / 2026</div>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="select-none font-sans text-[clamp(7rem,22vw,15rem)] font-black leading-none tracking-[-0.13em] text-white/[0.92]">404</span>
-            </div>
-            <div className="absolute bottom-7 left-7 right-7 flex items-end justify-between border-t border-white/20 pt-4 sm:bottom-10 sm:left-10 sm:right-10">
-              <div><p className="text-[9px] uppercase tracking-[0.22em] text-white/45">SPACE 404</p><p className="mt-2 font-serif text-xl sm:text-2xl">Find your frequency.</p></div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30"><ArrowUpRightIcon className="h-4 w-4" /></span>
-            </div>
-          </div>
-          <p className="mt-3 text-right text-[9px] uppercase tracking-[0.16em] text-black/40">Independent style. No uniform required.</p>
-        </div>
+        <HeroVisual />
       </section>
 
       <section className="bg-white py-16 sm:py-20">

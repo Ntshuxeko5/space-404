@@ -51,6 +51,49 @@ textarea:focus-visible {
   color: #fff;
 }
 
+.hero-scene {
+  --glow-x: 65%;
+  --glow-y: 40%;
+  --ring-x: 0px;
+  --ring-y: 0px;
+  --mark-x: 0px;
+  --mark-y: 0px;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+
+.hero-scene__glow {
+  background:
+    radial-gradient(ellipse at var(--glow-x) var(--glow-y), rgba(166, 33, 50, 0.7), transparent 42%),
+    linear-gradient(145deg, #262524 0%, #0b0b0b 72%);
+  animation: hero-glow-breathe 7s ease-in-out infinite alternate;
+  transition: background 180ms ease-out;
+}
+
+.hero-scene__ring {
+  transform: translate3d(var(--ring-x), var(--ring-y), 0);
+  transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hero-scene__ring--outer {
+  animation: hero-ring-breathe 8s ease-in-out infinite alternate;
+}
+
+.hero-scene__mark {
+  transform: translate3d(var(--mark-x), var(--mark-y), 0);
+  transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes hero-glow-breathe {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}
+
+@keyframes hero-ring-breathe {
+  from { opacity: 0.45; }
+  to { opacity: 0.95; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
