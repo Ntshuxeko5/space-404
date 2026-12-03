@@ -10,7 +10,6 @@ import {
   ShieldCheckIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
-import Image from "next/image";
 
 type Product = {
   id: string;
@@ -29,6 +28,7 @@ export default function ProductPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
   const addItem = useCartStore((state) => state.addItem) as (
     itemId: string,
     size: string,
@@ -75,11 +75,11 @@ export default function ProductPage() {
 
   const handleAddToCart = () => {
     if (!selectedSize) {
-      alert("Please select a size to continue");
+      setMessage("Choose a size before adding this piece to your bag.");
       return;
     }
     addItem(product.id, selectedSize);
-    alert(`${product.name} added to your bag`);
+    setMessage(`${product.name} · size ${selectedSize} added to your bag.`);
   };
 
   return (
@@ -96,12 +96,7 @@ export default function ProductPage() {
         {/* Product image */}
         <div className="relative aspect-[3/4] bg-luxury-cream/20 overflow-hidden group">
           {product.imageUrl ? (
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              fill
-              className="object-cover grayscale hover:grayscale-0 transition-all duration-1000 ease-out transform hover:scale-105"
-            />
+            <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover transition duration-700 hover:scale-[1.02]" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-[10px] uppercase tracking-[0.3em] text-luxury-brown/20">
               Imagery Pending
@@ -153,6 +148,7 @@ export default function ProductPage() {
                 </button>
               ))}
             </div>
+            {message && <p role="status" className="mt-4 text-sm text-black/70">{message}</p>}
           </div>
 
           {/* Add to cart button */}

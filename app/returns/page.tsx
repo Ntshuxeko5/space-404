@@ -1,47 +1,17 @@
-import React from 'react';
+import Link from 'next/link';
 
 export default function ReturnsPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-24">
-      <div className="text-center mb-16">
-        <h1 className="text-4xl font-serif text-luxury-brown mb-4 uppercase tracking-widest">Return Policy</h1>
-        <div className="w-12 h-1 bg-luxury-red mx-auto"></div>
+    <div className="mx-auto max-w-[1120px] px-4 py-14 sm:px-8 sm:py-20 lg:px-12">
+      <div className="mb-10 max-w-2xl">
+        <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#a62132]">SPACE 404 / Store guide</p>
+        <h1 className="font-serif text-4xl tracking-tight sm:text-6xl">Returns</h1>
+        <p className="mt-5 text-sm leading-7 text-black/60">Review the product and order details before completing checkout. If you need help with an order, use the support links below.</p>
       </div>
 
-      <div className="space-y-12 text-luxury-brown/80 leading-relaxed font-light">
-        <section>
-          <h2 className="text-xl font-serif text-luxury-brown mb-4 uppercase tracking-widest">The Policy</h2>
-          <p>
-            Due to the exclusive and limited nature of our drops, we operate on a strict return policy. Acquisitions can be returned for store credit or exchange within 7 days of delivery, provided the pieces are in original, unworn condition with all tags and archival packaging intact.
-          </p>
-        </section>
-
-        <section className="bg-luxury-red/5 p-10 border border-luxury-red/10">
-          <h2 className="text-xl font-serif text-luxury-brown mb-4 uppercase tracking-widest">Non-Returnable Items</h2>
-          <ul className="list-disc pl-5 space-y-2 text-sm">
-            <li>Final Sale / Archive Items</li>
-            <li>Limited Drop Accessories</li>
-            <li>Intimate Wear</li>
-            <li>Items without original security tags</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2 className="text-xl font-serif text-luxury-brown mb-4 uppercase tracking-widest">Return Process</h2>
-          <ol className="list-decimal pl-5 space-y-4 text-sm">
-            <li>Contact <span className="font-bold">concierge@space404.identity</span> to request a return authorization.</li>
-            <li>Once approved, you will receive a return shipping label.</li>
-            <li>Dispatch the piece in its original archival packaging.</li>
-            <li>Upon inspection and verification, credit will be issued within 5 business days.</li>
-          </ol>
-        </section>
-
-        <section>
-          <h2 className="text-xl font-serif text-luxury-brown mb-4 uppercase tracking-widest">Exchanges</h2>
-          <p>
-            Exchanges are subject to availability. If the desired size is unavailable due to the limited nature of the drop, store credit will be issued.
-          </p>
-        </section>
+      <div className="grid gap-4 sm:grid-cols-2 text-black">
+        <section className="border border-black/10 bg-white p-7 sm:p-9"><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-black/40">01 / Current information</p><h2 className="mt-5 font-serif text-2xl">Return terms</h2><p className="mt-3 text-sm leading-7 text-black/60">A confirmed return window and return process have not been published for this store. Please check the terms shown at checkout or contact the store before sending an item back.</p></section>
+        <section className="border border-black/10 bg-white p-7 sm:p-9"><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-black/40">02 / Need help?</p><h2 className="mt-5 font-serif text-2xl">Order support</h2><p className="mt-3 text-sm leading-7 text-black/60">Sign in to review your orders, or visit the support page for available account, delivery, and order resources.</p><div className="mt-5 flex gap-5 text-xs font-semibold"><Link className="underline underline-offset-4" href="/account">My account ↗</Link><Link className="underline underline-offset-4" href="/contact">Support ↗</Link></div></section>
       </div>
     </div>
   );

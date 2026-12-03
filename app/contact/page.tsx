@@ -1,55 +1,13 @@
-import React from 'react';
-import { EnvelopeIcon, MapPinIcon, ChatBubbleLeftRightIcon } from '@heroicons/react/24/outline';
+import Link from 'next/link';
 
 export default function ContactPage() {
-  return (
-    <div className="max-w-4xl mx-auto px-4 py-24">
-      <div className="text-center mb-16">
-        <h1 className="text-4xl font-serif text-luxury-brown mb-4 uppercase tracking-widest">Connect with the Vault</h1>
-        <div className="w-12 h-1 bg-luxury-red mx-auto"></div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-        <div className="p-8 border border-luxury-brown/10 bg-luxury-cream/5">
-          <EnvelopeIcon className="h-8 w-8 mx-auto text-luxury-red mb-6" />
-          <h3 className="text-[10px] uppercase tracking-[0.2em] font-bold text-luxury-brown mb-4">Direct Inquiry</h3>
-          <p className="text-xs text-luxury-brown/60">concierge@space404.identity</p>
-        </div>
-
-        <div className="p-8 border border-luxury-brown/10 bg-luxury-cream/5">
-          <ChatBubbleLeftRightIcon className="h-8 w-8 mx-auto text-luxury-red mb-6" />
-          <h3 className="text-[10px] uppercase tracking-[0.2em] font-bold text-luxury-brown mb-4">Client Support</h3>
-          <p className="text-xs text-luxury-brown/60">Live assistance available<br />Mon - Fri, 9am - 6pm EST</p>
-        </div>
-
-        <div className="p-8 border border-luxury-brown/10 bg-luxury-cream/5">
-          <MapPinIcon className="h-8 w-8 mx-auto text-luxury-red mb-6" />
-          <h3 className="text-[10px] uppercase tracking-[0.2em] font-bold text-luxury-brown mb-4">Studio</h3>
-          <p className="text-xs text-luxury-brown/60">Digital-First Operation<br />Distributed Globally</p>
-        </div>
-      </div>
-
-      <div className="mt-20 max-w-2xl mx-auto border border-luxury-brown/10 p-10 bg-white shadow-2xl shadow-luxury-brown/5">
-        <form className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-[9px] uppercase tracking-[0.2em] text-luxury-brown/40 mb-2">Name</label>
-              <input type="text" className="w-full bg-luxury-cream/5 border border-luxury-brown/10 p-4 text-xs outline-none focus:border-luxury-red transition-colors" />
-            </div>
-            <div>
-              <label className="block text-[9px] uppercase tracking-[0.2em] text-luxury-brown/40 mb-2">Identity (Email)</label>
-              <input type="email" className="w-full bg-luxury-cream/5 border border-luxury-brown/10 p-4 text-xs outline-none focus:border-luxury-red transition-colors" />
-            </div>
-          </div>
-          <div>
-            <label className="block text-[9px] uppercase tracking-[0.2em] text-luxury-brown/40 mb-2">Manifest (Message)</label>
-            <textarea rows={6} className="w-full bg-luxury-cream/5 border border-luxury-brown/10 p-4 text-xs outline-none focus:border-luxury-red transition-colors resize-none"></textarea>
-          </div>
-          <button type="button" className="w-full bg-luxury-brown text-luxury-cream py-5 text-[10px] font-bold uppercase tracking-[0.3em] hover:bg-luxury-red transition-all duration-300 shadow-xl shadow-luxury-brown/10">
-            Dispatch Message
-          </button>
-        </form>
-      </div>
+  return <main className="mx-auto max-w-[1120px] px-4 py-14 sm:px-8 sm:py-20 lg:px-12">
+    <div className="max-w-2xl"><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#a62132]">SPACE 404 / Support</p><h1 className="font-serif text-4xl tracking-tight sm:text-6xl">We’re here to help.</h1><p className="mt-5 text-sm leading-7 text-black/60">For order questions, sign in to your account to review your purchases. For product and delivery information, start with our store guides.</p></div>
+    <div className="mt-10 grid gap-4 sm:grid-cols-3">
+      <Link href="/account" className="group border border-black/10 bg-white p-6 transition hover:border-black"><span className="text-[10px] font-semibold uppercase tracking-[.16em] text-black/40">01 / Orders</span><h2 className="mt-8 font-serif text-xl">Your account</h2><p className="mt-2 text-xs leading-5 text-black/55">Review your orders and account details.</p><span className="mt-6 block text-xs font-semibold">Open account ↗</span></Link>
+      <Link href="/shipping" className="group border border-black/10 bg-white p-6 transition hover:border-black"><span className="text-[10px] font-semibold uppercase tracking-[.16em] text-black/40">02 / Delivery</span><h2 className="mt-8 font-serif text-xl">Shipping information</h2><p className="mt-2 text-xs leading-5 text-black/55">Check delivery and shipping charge information.</p><span className="mt-6 block text-xs font-semibold">Read guide ↗</span></Link>
+      <Link href="/returns" className="group border border-black/10 bg-white p-6 transition hover:border-black"><span className="text-[10px] font-semibold uppercase tracking-[.16em] text-black/40">03 / Returns</span><h2 className="mt-8 font-serif text-xl">Returns information</h2><p className="mt-2 text-xs leading-5 text-black/55">Review the current returns information.</p><span className="mt-6 block text-xs font-semibold">Read guide ↗</span></Link>
     </div>
-  );
+    <p className="mt-8 border-l-2 border-[#a62132] bg-white px-5 py-4 text-xs leading-6 text-black/60">Direct support contact details are not configured on this storefront yet. We’ve left out an unverified address so your message won’t be sent to the wrong place.</p>
+  </main>;
 }

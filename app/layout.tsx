@@ -15,8 +15,8 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "SPACE 404 - Exclusive High-End Streetwear",
-  description: "Discover unique, high-value streetwear that sets you apart. SPACE 404 creates exclusive pieces for those who dare to be extraordinary.",
+  title: "SPACE 404 — Considered Essentials",
+  description: "Modern streetwear and considered essentials by SPACE 404.",
 };
 
 export default function RootLayout({
@@ -26,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${playfair.variable} ${montserrat.variable} font-sans min-h-screen flex flex-col antialiased bg-white selection:bg-luxury-red selection:text-luxury-cream`}>
+      <body className={`${playfair.variable} ${montserrat.variable} flex min-h-screen flex-col bg-background font-sans text-foreground antialiased`}>
         <Header />
         <main className="flex-grow">
           {children}

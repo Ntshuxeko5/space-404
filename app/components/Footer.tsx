@@ -1,60 +1,27 @@
 import Link from 'next/link';
 
+const footerLinks = [
+  { title: 'Explore', links: [{ label: 'Shop all', href: '/products' }, { label: 'About SPACE 404', href: '/about' }, { label: 'Contact', href: '/contact' }] },
+  { title: 'Help', links: [{ label: 'Shipping', href: '/shipping' }, { label: 'Returns', href: '/returns' }, { label: 'Track an order', href: '/order/confirmation' }] },
+];
+
 export default function Footer() {
   return (
-    <footer className="bg-luxury-brown text-luxury-cream mt-auto border-t border-luxury-cream/10">
-      <div className="max-w-7xl mx-auto py-24 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-16">
-          <div className="md:col-span-2">
-            <h3 className="text-xl font-serif font-bold mb-8 uppercase tracking-[0.2em]">SPACE 404</h3>
-            <p className="text-luxury-cream/60 leading-relaxed font-light max-w-sm">
-              Archiving the future of urban identity. Every piece is a digital artifact, meticulously crafted for the modern visionary.
-            </p>
-          </div>
-          
+    <footer className="mt-24 bg-black text-white">
+      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8 sm:py-16 lg:px-12">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
           <div>
-            <h3 className="text-[10px] uppercase tracking-[0.3em] font-bold mb-8 text-luxury-red">Concierge</h3>
-            <ul className="space-y-4">
-              <li>
-                <Link href="/about" className="text-luxury-cream/50 hover:text-luxury-cream transition-colors uppercase text-[9px] tracking-[0.2em]">The Vision</Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-luxury-cream/50 hover:text-luxury-cream transition-colors uppercase text-[9px] tracking-[0.2em]">Contact</Link>
-              </li>
-              <li>
-                <Link href="/shipping" className="text-luxury-cream/50 hover:text-luxury-cream transition-colors uppercase text-[9px] tracking-[0.2em]">Shipping Info</Link>
-              </li>
-              <li>
-                <Link href="/returns" className="text-luxury-cream/50 hover:text-luxury-cream transition-colors uppercase text-[9px] tracking-[0.2em]">Returns Policy</Link>
-              </li>
-            </ul>
+            <Link href="/" className="text-xl font-black tracking-[-0.08em]">SPACE <span className="font-light">404</span></Link>
+            <p className="mt-4 max-w-sm text-sm leading-6 text-white/60">Considered essentials for life beyond the expected.</p>
           </div>
-
-          <div>
-            <h3 className="text-[10px] uppercase tracking-[0.3em] font-bold mb-8 text-luxury-red">Network</h3>
-            <ul className="space-y-4">
-              <li>
-                <a href="#" className="text-luxury-cream/50 hover:text-luxury-cream transition-colors uppercase text-[9px] tracking-[0.2em]">Instagram</a>
-              </li>
-              <li>
-                <a href="#" className="text-luxury-cream/50 hover:text-luxury-cream transition-colors uppercase text-[9px] tracking-[0.2em]">Twitter / X</a>
-              </li>
-              <li>
-                <a href="#" className="text-luxury-cream/50 hover:text-luxury-cream transition-colors uppercase text-[9px] tracking-[0.2em]">Discord</a>
-              </li>
-            </ul>
-          </div>
+          {footerLinks.map((group) => <div key={group.title}>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">{group.title}</h2>
+            <ul className="mt-4 space-y-3">{group.links.map((link) => <li key={link.label}><Link href={link.href} className="text-sm text-white/75 transition hover:text-white">{link.label}</Link></li>)}</ul>
+          </div>)}
         </div>
-        
-        <div className="mt-20 pt-10 border-t border-luxury-cream/5 flex flex-col md:flex-row justify-between items-center gap-6">
-          <p className="text-luxury-cream/30 text-[9px] uppercase tracking-[0.3em]">&copy; {new Date().getFullYear()} SPACE 404. Identity Secured.</p>
-          
-          <div className="flex items-center gap-8">
-            <Link href="/admin/login" className="text-luxury-cream/20 hover:text-luxury-cream/50 transition-colors text-[9px] uppercase tracking-[0.3em]">
-              Vault Access
-            </Link>
-            <p className="text-luxury-cream/20 text-[9px] uppercase tracking-[0.3em]">Built for the future</p>
-          </div>
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} SPACE 404</p>
+          <Link href="/admin/login" className="transition hover:text-white/80">Admin sign in</Link>
         </div>
       </div>
     </footer>

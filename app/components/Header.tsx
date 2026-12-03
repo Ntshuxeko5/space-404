@@ -1,133 +1,77 @@
-"use client";
+'use client';
 
 import Link from 'next/link';
-import { ShoppingCartIcon, UserIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { ShoppingBagIcon, UserIcon, Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useCartStore } from '../store/cart';
 import { useUserStore } from '../store/user';
 
+const links = [
+  { label: 'Shop all', href: '/products' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'About', href: '/about' },
+];
+
 export default function Header() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [showCategories, setShowCategories] = useState(false);
-  const [showUserMenu, setShowUserMenu] = useState(false);
-  
+  const [menuOpen, setMenuOpen] = useState(false);
   const items = useCartStore((state) => state.items);
   const { user, logout } = useUserStore();
-  
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const categories = [
-    { name: 'Tees', slug: 'tees' },
-    { name: 'Hoodies', slug: 'hoodies' },
-    { name: 'Outerwear', slug: 'outerwear' },
-    { name: 'Accessories', slug: 'accessories' }
-  ];
-
   return (
-    <header className={`fixed top-0 w-full z-50 transition-all duration-500 ${isScrolled ? 'bg-luxury-brown/95 backdrop-blur-md py-4' : 'bg-luxury-brown py-6'} text-luxury-cream border-b border-luxury-cream/10`}>
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          <div className="flex-shrink-0">
-            <Link href="/" className="text-2xl md:text-3xl font-serif font-bold tracking-[0.2em] hover:text-luxury-red transition-colors">
-              SPACE 404
-            </Link>
-          </div>
-          
-          <div className="hidden md:flex items-center space-x-12">
-            <Link href="/" className="text-[10px] uppercase tracking-[0.3em] font-bold hover:text-luxury-red transition-colors">
-              Home
-            </Link>
-            <Link href="/products" className="text-[10px] uppercase tracking-[0.3em] font-bold hover:text-luxury-red transition-colors">
-              The Collection
-            </Link>
-            
-            <div className="relative group" onMouseEnter={() => setShowCategories(true)} onMouseLeave={() => setShowCategories(false)}>
-              <button className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] font-bold hover:text-luxury-red transition-colors">
-                Categories
-                <ChevronDownIcon className={`h-3 w-3 transition-transform duration-300 ${showCategories ? 'rotate-180' : ''}`} />
-              </button>
-              
-              <div className={`absolute top-full left-0 mt-2 w-48 bg-luxury-brown border border-luxury-cream/10 transition-all duration-300 ${showCategories ? 'opacity-100 translate-y-0 visible' : 'opacity-0 translate-y-2 invisible'}`}>
-                <div className="py-2">
-                  {categories.map((cat) => (
-                    <Link
-                      key={cat.slug}
-                      href={`/products?category=${cat.slug}`}
-                      className="block px-6 py-3 text-[9px] uppercase tracking-widest hover:bg-luxury-cream/5 hover:text-luxury-red transition-colors"
-                      onClick={() => setShowCategories(false)}
-                    >
-                      {cat.name}
-                    </Link>
-                  ))}
-                </div>
+    <>
+      <div className="bg-black px-4 py-2 text-center text-[10px] font-medium tracking-[0.12em] text-white sm:text-xs">
+        Complimentary shipping on orders over $500
+      </div>
+      <header className="sticky top-0 z-40 border-b border-black/10 bg-[#f8f7f4]/95 text-black backdrop-blur-md">
+        <nav aria-label="Main navigation" className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12">
+          <button type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} className="rounded-full p-2 transition hover:bg-black/5 lg:hidden">
+            {menuOpen ? <XMarkIcon className="h-5 w-5" /> : <Bars3Icon className="h-5 w-5" />}
+          </button>
+
+          <Link href="/" aria-label="SPACE 404 home" className="font-sans text-lg font-black tracking-[-0.08em] sm:text-xl">
+            SPACE<span className="ml-1 font-light tracking-[-0.1em]">404</span>
+          </Link>
+
+          <div className="hidden items-center gap-9 lg:flex">
+            {links.map((link) => <Link key={link.label} href={link.href} className="text-[11px] font-semibold tracking-[0.08em] text-black/70 transition hover:text-black">{link.label}</Link>)}
+            <div className="group relative">
+              <button type="button" className="text-[11px] font-semibold tracking-[0.08em] text-black/70 transition hover:text-black">Categories</button>
+              <div className="invisible absolute left-0 top-full z-50 min-w-44 translate-y-2 border border-black/10 bg-white p-2 opacity-0 shadow-xl transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                {['tees', 'hoodies', 'outerwear', 'accessories'].map((category) => <Link key={category} href={`/products?category=${category}`} className="block px-4 py-3 text-xs capitalize text-black/70 hover:bg-stone-100 hover:text-black">{category}</Link>)}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center space-x-6">
-            <div className="relative" onMouseEnter={() => setShowUserMenu(true)} onMouseLeave={() => setShowUserMenu(false)}>
-              <Link href={user ? (user.isAdmin ? "/admin/dashboard" : "/account") : "/login"} className="p-2 hover:text-luxury-red transition-colors group relative block">
+          <div className="flex items-center gap-1 sm:gap-3">
+            <details className="group relative">
+              <summary aria-label="Account menu" className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full transition hover:bg-black/5 [&::-webkit-details-marker]:hidden">
                 <UserIcon className="h-5 w-5" />
-                {user && (
-                  <span className="absolute -top-1 -right-1 bg-luxury-red w-2 h-2 rounded-full border border-luxury-brown"></span>
-                )}
-              </Link>
-
-              {/* User Dropdown */}
-              <div className={`absolute top-full right-0 mt-2 w-48 bg-luxury-brown border border-luxury-cream/10 transition-all duration-300 ${showUserMenu ? 'opacity-100 translate-y-0 visible' : 'opacity-0 translate-y-2 invisible'}`}>
-                <div className="py-2">
-                  {user ? (
-                    <>
-                      <div className="px-6 py-3 border-b border-luxury-cream/5">
-                        <p className="text-[8px] uppercase tracking-widest text-luxury-cream/40 mb-1">Identity</p>
-                        <p className="text-[10px] font-bold truncate">{user.name || user.email}</p>
-                      </div>
-                      {user.isAdmin && (
-                        <Link href="/admin/dashboard" className="block px-6 py-3 text-[9px] uppercase tracking-widest hover:bg-luxury-cream/5 hover:text-luxury-red transition-colors">
-                          Vault Control
-                        </Link>
-                      )}
-                      <Link href="/account" className="block px-6 py-3 text-[9px] uppercase tracking-widest hover:bg-luxury-cream/5 hover:text-luxury-red transition-colors">
-                        Acquisitions
-                      </Link>
-                      <button 
-                        onClick={logout}
-                        className="w-full text-left px-6 py-3 text-[9px] uppercase tracking-widest hover:bg-luxury-cream/5 text-luxury-red transition-colors"
-                      >
-                        Terminate Session
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <Link href="/login" className="block px-6 py-3 text-[9px] uppercase tracking-widest hover:bg-luxury-cream/5 hover:text-luxury-red transition-colors">
-                        Authorize
-                      </Link>
-                      <Link href="/register" className="block px-6 py-3 text-[9px] uppercase tracking-widest hover:bg-luxury-cream/5 hover:text-luxury-red transition-colors">
-                        Create Identity
-                      </Link>
-                    </>
-                  )}
-                </div>
+              </summary>
+              <div className="absolute right-0 top-full z-50 mt-2 w-60 border border-black/10 bg-white p-2 shadow-xl">
+                {user ? <>
+                  <div className="border-b border-black/10 px-3 py-3"><p className="truncate text-xs font-semibold">{user.name || user.email}</p><p className="mt-1 text-[10px] text-black/50">Signed in</p></div>
+                  <Link href="/account" className="block px-3 py-3 text-xs hover:bg-stone-100">My account &amp; orders</Link>
+                  {user.isAdmin && <Link href="/admin/dashboard" className="block px-3 py-3 text-xs hover:bg-stone-100">Store administration</Link>}
+                  <button onClick={logout} className="w-full px-3 py-3 text-left text-xs text-red-700 hover:bg-stone-100">Sign out</button>
+                </> : <>
+                  <Link href="/login" className="block px-3 py-3 text-xs hover:bg-stone-100">Sign in</Link>
+                  <Link href="/register" className="block px-3 py-3 text-xs hover:bg-stone-100">Create account</Link>
+                </>}
               </div>
-            </div>
-            
-            <Link href="/cart" className="p-2 hover:text-luxury-red transition-colors relative">
-              <ShoppingCartIcon className="h-5 w-5" />
-              {cartCount > 0 && (
-                <span className="absolute top-0 right-0 bg-luxury-red text-white text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center animate-pulse">
-                  {cartCount}
-                </span>
-              )}
+            </details>
+            <Link href="/cart" aria-label={`Shopping bag${cartCount ? `, ${cartCount} items` : ''}`} className="relative flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-black/5">
+              <ShoppingBagIcon className="h-5 w-5" />
+              {cartCount > 0 && <span className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-black px-1 text-[10px] font-medium text-white">{cartCount}</span>}
             </Link>
           </div>
-        </div>
-      </nav>
-    </header>
+        </nav>
+        {menuOpen && <div className="border-t border-black/10 bg-[#f8f7f4] px-4 py-3 lg:hidden">
+          {links.map((link) => <Link key={link.label} href={link.href} onClick={() => setMenuOpen(false)} className="block border-b border-black/5 py-4 text-sm font-medium">{link.label}</Link>)}
+          <p className="pb-2 pt-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-black/45">Shop by category</p>
+          <div className="grid grid-cols-2 gap-2 pb-3">{['tees', 'hoodies', 'outerwear', 'accessories'].map((category) => <Link key={category} href={`/products?category=${category}`} onClick={() => setMenuOpen(false)} className="bg-white px-3 py-3 text-xs capitalize">{category}</Link>)}</div>
+        </div>}
+      </header>
+    </>
   );
 }

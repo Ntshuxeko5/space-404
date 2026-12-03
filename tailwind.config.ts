@@ -10,12 +10,12 @@ const config: Config = {
     extend: {
       colors: {
         'luxury': {
-          cream: '#EDE7C7',
+          cream: '#F4F1EB',
           red: {
-            DEFAULT: '#8B0101',
-            dark: '#5B0302',
+            DEFAULT: '#A62132',
+            dark: '#741725',
           },
-          brown: '#200E00',
+          brown: '#171717',
         }
       },
       fontFamily: {

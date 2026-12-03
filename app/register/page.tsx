@@ -41,9 +41,9 @@ export default function RegisterPage() {
   if (verificationSent) {
     return (
       <div className="mx-auto max-w-md px-4 py-32">
-        <div className="border border-luxury-brown/10 bg-white p-10 text-center shadow-2xl shadow-luxury-brown/5">
-          <h1 className="mb-5 font-serif text-3xl uppercase tracking-[0.16em] text-luxury-brown">Check your inbox</h1>
-          <p className="text-sm leading-6 text-luxury-brown/70">We sent a verification link to <strong className="break-all text-luxury-brown">{email.trim()}</strong>. Confirm your email to finish creating your account.</p>
+        <div className="border border-white/10 bg-black p-10 text-center text-white shadow-2xl shadow-black/20">
+          <h1 className="mb-5 font-serif text-3xl uppercase tracking-[0.16em] text-luxury-cream">Check your inbox</h1>
+          <p className="text-sm leading-6 text-luxury-cream/75">We sent a verification link to <strong className="break-all text-white">{email.trim()}</strong>. Confirm your email to finish creating your account.</p>
           <Link href="/login" className="mt-8 inline-block bg-luxury-brown px-8 py-4 text-xs font-bold uppercase tracking-widest text-white hover:bg-luxury-red">Return to sign in</Link>
         </div>
       </div>
@@ -57,44 +57,44 @@ export default function RegisterPage() {
         <p className="text-[10px] uppercase tracking-[0.3em] text-luxury-brown/40">Join the exclusive SPACE 404 ecosystem</p>
       </div>
 
-      <div className="bg-white border border-luxury-brown/10 p-10 shadow-2xl shadow-luxury-brown/5">
+      <div className="border border-white/10 bg-black p-10 shadow-2xl shadow-black/20">
         <form onSubmit={handleSubmit} className="space-y-8">
           <div>
-            <label className="block text-[9px] uppercase tracking-[0.2em] text-luxury-brown/40 mb-3 font-bold">Full Name</label>
+            <label className="mb-3 block text-[9px] font-bold uppercase tracking-[0.2em] text-luxury-cream/75">Full Name</label>
             <div className="relative">
-              <IdentificationIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-luxury-brown/20" />
+              <IdentificationIcon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-luxury-cream/55" />
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoComplete="name"
                 placeholder="John Doe"
-                className="w-full bg-white border border-luxury-brown/15 p-4 pl-12 text-sm text-luxury-brown outline-none focus:border-luxury-red transition-colors"
+                className="w-full border border-white/20 bg-black p-4 pl-12 text-sm text-white outline-none transition-colors placeholder:text-white/40 focus:border-luxury-red"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[9px] uppercase tracking-[0.2em] text-luxury-brown/40 mb-3 font-bold">Email Identity</label>
+            <label className="mb-3 block text-[9px] font-bold uppercase tracking-[0.2em] text-luxury-cream/75">Email Identity</label>
             <div className="relative">
-              <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-luxury-brown/20" />
+              <UserIcon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-luxury-cream/55" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
                 placeholder="you@example.com"
-                className="w-full bg-white border border-luxury-brown/15 p-4 pl-12 text-sm text-luxury-brown outline-none focus:border-luxury-red transition-colors"
+                className="w-full border border-white/20 bg-black p-4 pl-12 text-sm text-white outline-none transition-colors placeholder:text-white/40 focus:border-luxury-red"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[9px] uppercase tracking-[0.2em] text-luxury-brown/40 mb-3 font-bold">Secure Protocol (Password)</label>
+            <label className="mb-3 block text-[9px] font-bold uppercase tracking-[0.2em] text-luxury-cream/75">Secure Protocol (Password)</label>
             <div className="relative">
-              <LockClosedIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-luxury-brown/20" />
+              <LockClosedIcon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-luxury-cream/55" />
               <input
                 type="password"
                 value={password}
@@ -102,29 +102,29 @@ export default function RegisterPage() {
                 minLength={8}
                 autoComplete="new-password"
                 placeholder="At least 8 characters"
-                className="w-full bg-white border border-luxury-brown/15 p-4 pl-12 text-sm text-luxury-brown outline-none focus:border-luxury-red transition-colors"
+                className="w-full border border-white/20 bg-black p-4 pl-12 text-sm text-white outline-none transition-colors placeholder:text-white/40 focus:border-luxury-red"
                 required
               />
             </div>
           </div>
 
           {error && (
-            <div className="bg-luxury-red/5 p-4 border border-luxury-red/10">
-              <p className="text-[10px] text-luxury-red uppercase tracking-widest text-center">{error}</p>
+            <div role="alert" className="border border-red-300/30 bg-red-400/10 p-4">
+              <p className="text-center text-[10px] uppercase tracking-widest text-red-200">{error}</p>
             </div>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-luxury-brown text-luxury-cream py-5 text-[10px] font-bold uppercase tracking-[0.3em] hover:bg-luxury-red transition-all duration-300 disabled:opacity-50 shadow-xl shadow-luxury-brown/10"
+            className="w-full bg-luxury-brown py-5 text-[10px] font-bold uppercase tracking-[0.3em] text-luxury-cream shadow-xl shadow-black/20 transition-all duration-300 hover:bg-luxury-red disabled:opacity-50"
           >
             {loading ? 'Sending verification...' : 'Create account'}
           </button>
         </form>
 
-        <div className="mt-12 pt-10 border-t border-luxury-brown/5 text-center">
-          <p className="text-[10px] text-luxury-brown/40 uppercase tracking-widest mb-4">Already established?</p>
+        <div className="mt-12 border-t border-white/10 pt-10 text-center">
+          <p className="mb-4 text-[10px] uppercase tracking-widest text-luxury-cream/60">Already established?</p>
           <Link
             href="/login"
             className="text-luxury-red font-bold uppercase tracking-widest text-[10px] hover:underline"

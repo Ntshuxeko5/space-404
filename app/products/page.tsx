@@ -1,306 +1,59 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState, useCallback, Suspense } from 'react';
+import { useCallback, useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useCartStore } from '../store/cart';
-import { PlusIcon, MagnifyingGlassIcon, FunnelIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import Image from 'next/image';
 
-type Product = {
-  id: string;
-  name: string;
-  price: number;
-  description?: string;
-  category?: string;
-  sizes: string[];
-  imageUrl?: string;
-};
-
-type Collection = {
-  id: string;
-  name: string;
-  slug: string;
-};
+type Product = { id: string; name: string; price: number; description?: string; category?: string; sizes: string[]; imageUrl?: string };
+type Collection = { id: string; name: string; slug: string };
 
 function ProductsContent() {
-  const searchParams = useSearchParams();
-  const initialCategory = searchParams.get('category') || '';
-  const initialCollection = searchParams.get('collection') || '';
-
-  const addItem = useCartStore((state) => state.addItem);
+  const params = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
   const [collections, setCollections] = useState<Collection[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  // Filter states
   const [search, setSearch] = useState('');
-  const [selectedCollection, setSelectedCollection] = useState(initialCollection);
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [showFilters, setShowFilters] = useState(!!initialCategory || !!initialCollection);
-
-  // Update filters if URL params change
-  useEffect(() => {
-    if (initialCategory) setSelectedCategory(initialCategory);
-    if (initialCollection) setSelectedCollection(initialCollection);
-    if (initialCategory || initialCollection) setShowFilters(true);
-  }, [initialCategory, initialCollection]);
+  const [collection, setCollection] = useState(params.get('collection') || '');
+  const [category, setCategory] = useState(params.get('category') || '');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams();
-      if (search) params.append('q', search);
-      if (selectedCollection) params.append('collection', selectedCollection);
-      if (selectedCategory) params.append('category', selectedCategory);
+      const query = new URLSearchParams();
+      if (search) query.set('q', search);
+      if (collection) query.set('collection', collection);
+      if (category) query.set('category', category);
+      const response = await fetch(`/api/products?${query}`);
+      if (!response.ok) throw new Error('Products could not be loaded. Please try again.');
+      const data = await response.json();
+      setProducts(Array.isArray(data) ? data : data.items || []);
+      setError('');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Products could not be loaded.'); }
+    finally { setLoading(false); }
+  }, [search, collection, category]);
 
-      const res = await fetch(`/api/products?${params.toString()}`);
-      const data = await res.json();
-      
-      if (data && data.items) {
-        setProducts(data.items);
-      } else if (Array.isArray(data)) {
-        setProducts(data);
-      } else {
-        setProducts([]);
-      }
-      setError(null);
-    } catch (err) {
-      console.error('Failed to fetch products:', err);
-      setError('Failed to load products. Please try again later.');
-    } finally {
-      setLoading(false);
-    }
-  }, [search, selectedCollection, selectedCategory]);
+  useEffect(() => { const timer = setTimeout(fetchProducts, 250); return () => clearTimeout(timer); }, [fetchProducts]);
+  useEffect(() => { fetch('/api/collections').then(r => r.json()).then(d => setCollections(Array.isArray(d) ? d : [])).catch(() => setCollections([])); }, []);
 
-  useEffect(() => {
-    // Fetch collections once
-    fetch('/api/collections')
-      .then((r) => r.json())
-      .then((data) => setCollections(data || []))
-      .catch(console.error);
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchProducts();
-    }, 300); // Debounce search
-    return () => clearTimeout(timer);
-  }, [fetchProducts]);
-
-  const handleAddToCart = (productId: string) => {
-    addItem(productId, 'M');
-    alert('Item added to cart!');
-  };
-
-  const clearFilters = () => {
-    setSearch('');
-    setSelectedCollection('');
-    setSelectedCategory('');
-  };
-
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-      {/* Page header */}
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold mb-4 uppercase tracking-wider text-luxury-brown font-serif">The Collection</h1>
-        <p className="text-luxury-brown/70 text-lg max-w-2xl mx-auto font-light">
-          Meticulously crafted for those who seek distinction in every thread.
-        </p>
-      </div>
-
-      {/* Filter & Search Bar */}
-      <div className="mb-12">
-        <div className="flex flex-col md:flex-row gap-4 items-center justify-between border-b border-luxury-brown/10 pb-8">
-          <div className="relative w-full md:w-96">
-            <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-luxury-brown/40" />
-            <input
-              type="text"
-              placeholder="Search pieces..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-luxury-cream/10 border border-luxury-brown/10 focus:border-luxury-red outline-none transition-colors uppercase text-xs tracking-widest"
-            />
-          </div>
-
-          <div className="flex items-center gap-4 w-full md:w-auto">
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-6 py-3 border transition-all uppercase text-xs tracking-widest ${
-                showFilters || selectedCollection || selectedCategory
-                  ? 'bg-luxury-brown text-luxury-cream border-luxury-brown'
-                  : 'bg-transparent text-luxury-brown border-luxury-brown/20 hover:border-luxury-brown'
-              }`}
-            >
-              <FunnelIcon className="h-4 w-4" />
-              <span>Filters</span>
-              {(selectedCollection || selectedCategory) && (
-                <span className="ml-1 bg-luxury-red text-white w-2 h-2 rounded-full"></span>
-              )}
-            </button>
-            
-            {(search || selectedCollection || selectedCategory) && (
-              <button 
-                onClick={clearFilters}
-                className="text-luxury-brown/50 hover:text-luxury-red transition-colors uppercase text-[10px] tracking-tighter"
-              >
-                Clear All
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Expanded Filters */}
-        {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-8 border-b border-luxury-brown/10 animate-in fade-in slide-in-from-top-4 duration-300">
-            <div>
-              <label className="block text-[10px] uppercase tracking-[0.2em] text-luxury-brown/50 mb-4 font-bold">Collections</label>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => setSelectedCollection('')}
-                  className={`px-4 py-2 text-[10px] uppercase tracking-widest border transition-all ${
-                    selectedCollection === '' ? 'bg-luxury-red text-white border-luxury-red' : 'border-luxury-brown/10 hover:border-luxury-brown'
-                  }`}
-                >
-                  All Collections
-                </button>
-                {collections.map((col) => (
-                  <button
-                    key={col.id}
-                    onClick={() => setSelectedCollection(col.slug)}
-                    className={`px-4 py-2 text-[10px] uppercase tracking-widest border transition-all ${
-                      selectedCollection === col.slug ? 'bg-luxury-red text-white border-luxury-red' : 'border-luxury-brown/10 hover:border-luxury-brown'
-                    }`}
-                  >
-                    {col.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[10px] uppercase tracking-[0.2em] text-luxury-brown/50 mb-4 font-bold">Category</label>
-              <div className="flex flex-wrap gap-2">
-                {['', 'tees', 'hoodies', 'outerwear', 'accessories'].map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-4 py-2 text-[10px] uppercase tracking-widest border transition-all ${
-                      selectedCategory === cat ? 'bg-luxury-red text-white border-luxury-red' : 'border-luxury-brown/10 hover:border-luxury-brown'
-                    }`}
-                  >
-                    {cat === '' ? 'All Categories' : cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Status messages */}
-      {loading && products.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-32">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-luxury-red mb-4"></div>
-          <p className="text-[10px] uppercase tracking-[0.3em] text-luxury-brown/40">Discovering pieces...</p>
-        </div>
-      )}
-
-      {error && (
-        <div className="text-center py-32 border border-luxury-red/10 bg-luxury-red/5">
-          <p className="text-luxury-red text-xs uppercase tracking-widest mb-4">{error}</p>
-          <button 
-            onClick={fetchProducts}
-            className="text-luxury-brown underline uppercase tracking-[0.2em] text-[10px] hover:text-luxury-red transition-colors"
-          >
-            Try Again
-          </button>
-        </div>
-      )}
-
-      {/* Product grid */}
-      {!error && (
-        <>
-          {products.length === 0 && !loading ? (
-            <div className="text-center py-32 border border-luxury-brown/5">
-              <XMarkIcon className="h-8 w-8 mx-auto text-luxury-brown/20 mb-4" />
-              <p className="text-luxury-brown/40 uppercase tracking-[0.2em] text-xs">No pieces found matching your criteria</p>
-              <button onClick={clearFilters} className="mt-6 text-luxury-red uppercase tracking-widest text-[10px] hover:underline">Clear Filters</button>
-            </div>
-          ) : (
-            <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16 transition-opacity duration-300 ${loading ? 'opacity-50' : 'opacity-100'}`}>
-              {products.map((product) => (
-                <div
-                  key={product.id}
-                  className="group flex flex-col"
-                >
-                  <Link href={`/products/${product.id}`} className="relative aspect-[3/4] bg-luxury-cream/20 overflow-hidden mb-6 block">
-                    {product.imageUrl ? (
-                      <Image 
-                        src={product.imageUrl} 
-                        alt={product.name}
-                        fill
-                        className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-out"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[10px] uppercase tracking-[0.3em] text-luxury-brown/20">
-                        Image Pending
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-luxury-brown/0 group-hover:bg-luxury-brown/5 transition-colors duration-500"></div>
-                  </Link>
-                  
-                  <div className="flex flex-col flex-grow">
-                    <div className="flex justify-between items-start mb-2">
-                      <p className="text-[10px] text-luxury-red uppercase tracking-[0.2em] font-bold">{product.category}</p>
-                      <span className="text-sm font-light text-luxury-brown">${product.price.toFixed(2)}</span>
-                    </div>
-                    
-                    <h3 className="text-lg font-serif mb-3 group-hover:text-luxury-red transition-colors duration-300">
-                      <Link href={`/products/${product.id}`}>
-                        {product.name}
-                      </Link>
-                    </h3>
-                    
-                    <p className="text-luxury-brown/60 text-xs font-light leading-relaxed mb-6 line-clamp-2">
-                      {product.description}
-                    </p>
-                    
-                    <div className="mt-auto flex items-center justify-between pt-6 border-t border-luxury-brown/5">
-                      <div className="flex gap-2">
-                        {product.sizes.slice(0, 3).map(size => (
-                          <span key={size} className="text-[9px] uppercase tracking-tighter text-luxury-brown/40 border border-luxury-brown/10 px-1.5 py-0.5">{size}</span>
-                        ))}
-                      </div>
-                      <button
-                        onClick={() => handleAddToCart(product.id)}
-                        className="flex items-center gap-2 text-luxury-brown hover:text-luxury-red transition-colors uppercase text-[10px] tracking-[0.2em] font-bold"
-                      >
-                        <PlusIcon className="h-4 w-4" />
-                        <span>Add to Cart</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
+  return <main className="mx-auto max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+    <div className="mb-10 flex flex-col justify-between gap-5 border-b border-black/10 pb-8 sm:flex-row sm:items-end">
+      <div><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#a62132]">SPACE 404 / Shop</p><h1 className="font-serif text-4xl tracking-tight sm:text-5xl">The collection</h1><p className="mt-3 max-w-lg text-sm leading-6 text-black/55">Considered pieces for everyday movement. Find the one that feels like you.</p></div>
+      <span className="text-xs text-black/45">{loading ? 'Updating collection…' : `${products.length} ${products.length === 1 ? 'piece' : 'pieces'}`}</span>
     </div>
-  );
+    <div className="mb-8 grid gap-3 border-b border-black/10 pb-6 md:grid-cols-[minmax(220px,1fr)_220px_220px]">
+      <label className="flex items-center gap-3 border border-black/15 bg-white px-4"><span className="sr-only">Search pieces</span><span aria-hidden="true" className="text-black/40">⌕</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search pieces" className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-black/40" /></label>
+      <label className="sr-only" htmlFor="collection-filter">Collection</label><select id="collection-filter" value={collection} onChange={e => setCollection(e.target.value)} className="h-12 border border-black/15 bg-white px-4 text-sm"><option value="">All collections</option>{collections.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}</select>
+      <label className="sr-only" htmlFor="category-filter">Category</label><select id="category-filter" value={category} onChange={e => setCategory(e.target.value)} className="h-12 border border-black/15 bg-white px-4 text-sm"><option value="">All categories</option>{['tees', 'hoodies', 'outerwear', 'accessories'].map(c => <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>)}</select>
+    </div>
+    {error ? <div className="border border-red-200 bg-white p-10 text-center"><p className="text-sm text-red-800">{error}</p><button onClick={fetchProducts} className="mt-4 text-xs font-semibold underline">Try again</button></div> : products.length === 0 && !loading ? <div className="bg-white px-6 py-20 text-center"><h2 className="font-serif text-2xl">No pieces found</h2><p className="mt-2 text-sm text-black/55">Try another search or clear your filters.</p><button onClick={() => { setSearch(''); setCollection(''); setCategory(''); }} className="mt-5 text-xs font-semibold underline">Clear filters</button></div> : <div className={`grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 xl:grid-cols-4 ${loading ? 'opacity-60' : ''}`}>
+      {products.map(p => <article key={p.id} className="group min-w-0">
+        <Link href={`/products/${p.id}`} className="relative mb-4 block aspect-[4/5] overflow-hidden bg-[#e9e6e0]">{p.imageUrl ? <img src={p.imageUrl} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" /> : <div className="flex h-full items-center justify-center text-[10px] uppercase tracking-[.18em] text-black/35">SPACE 404</div>}<span className="absolute bottom-3 left-3 bg-white/90 px-2 py-1 text-[9px] uppercase tracking-wider">{p.category || 'SPACE 404'}</span></Link>
+        <div className="flex items-start justify-between gap-3"><div className="min-w-0"><Link href={`/products/${p.id}`} className="font-medium leading-5 hover:underline">{p.name}</Link><p className="mt-1 line-clamp-2 text-xs leading-5 text-black/50">{p.description}</p></div><span className="shrink-0 text-sm">${Number(p.price).toFixed(2)}</span></div>
+        <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-3"><span className="text-[10px] text-black/45">{p.sizes?.length ? `Sizes ${p.sizes.join(' · ')}` : 'View details for sizing'}</span><Link href={`/products/${p.id}`} className="text-[10px] font-semibold uppercase tracking-wider underline underline-offset-4">Choose size</Link></div>
+      </article>)}
+    </div>}
+  </main>;
 }
 
-export default function ProductsPage() {
-  return (
-    <Suspense fallback={
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 flex flex-col items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-luxury-red mb-4"></div>
-        <p className="text-[10px] uppercase tracking-[0.3em] text-luxury-brown/40">Syncing Collection...</p>
-      </div>
-    }>
-      <ProductsContent />
-    </Suspense>
-  );
-}
+export default function ProductsPage() { return <Suspense fallback={<div className="py-32 text-center text-sm text-black/50">Loading collection…</div>}><ProductsContent /></Suspense>; }
