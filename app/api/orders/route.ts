@@ -21,19 +21,38 @@ export async function POST(request: Request) {
 
     let serverTotal = 0;
     const itemsToCreate = [] as any[];
+    const requestedStock = new Map<string, { product: any; size: string; quantity: number }>();
 
     for (const it of items) {
       const prod = productMap[it.productId];
       if (!prod) return NextResponse.json({ error: `Product not found: ${it.productId}` }, { status: 400 });
-      if (it.quantity == null || it.quantity <= 0) return NextResponse.json({ error: 'Invalid quantity' }, { status: 400 });
+      if (!Number.isInteger(it.quantity) || it.quantity <= 0) return NextResponse.json({ error: 'Quantity must be a whole number greater than zero.' }, { status: 400 });
       if (it.size && Array.isArray(prod.sizes) && prod.sizes.length > 0 && !prod.sizes.includes(it.size)) {
         return NextResponse.json({ error: `Invalid size for product ${prod.id}` }, { status: 400 });
+      }
+
+      if (it.size) {
+        const stock = prod.stockBySize as Record<string, number> | null;
+        if (typeof stock?.[it.size] !== 'number' && !prod.inStock) {
+          return NextResponse.json({ error: `${prod.name} is currently unavailable.` }, { status: 409 });
+        }
+        const key = `${prod.id}:${it.size}`;
+        const requested = requestedStock.get(key) || { product: prod, size: it.size, quantity: 0 };
+        requested.quantity += it.quantity;
+        requestedStock.set(key, requested);
       }
 
       const price = prod.price;
       serverTotal += price * it.quantity;
 
       itemsToCreate.push({ productId: it.productId, size: it.size || '', quantity: it.quantity, price });
+    }
+
+    for (const { product, size, quantity } of requestedStock.values()) {
+      const stock = product.stockBySize as Record<string, number> | null;
+      if (typeof stock?.[size] === 'number' && stock[size] < quantity) {
+        return NextResponse.json({ error: `${product.name} in size ${size} no longer has enough stock. Please update your bag.` }, { status: 409 });
+      }
     }
 
     // Optionally, you can compare total and serverTotal. We'll prefer serverTotal to avoid tampering.

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma';
 import crypto from 'crypto';
+import { markOrderPaidAndDeductInventory } from '../../../../lib/inventory';
 
 // Single, consolidated webhook handler for Paystack events.
 export async function POST(request: Request) {
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
         // find order with this reference
         const order = await prisma.order.findFirst({ where: { paystackRef: reference } });
         if (order && !order.paid) {
-          await prisma.order.update({ where: { id: order.id }, data: { paid: true, paidAt: new Date(), paystackResponse: data } });
+          await markOrderPaidAndDeductInventory(order.id, { provider: 'paystack', response: data });
           console.log('Order marked paid:', order.id);
         }
       }
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
       if (orderId) {
         const existing = await prisma.order.findUnique({ where: { id: orderId } });
         if (existing && !existing.paid) {
-          await prisma.order.update({ where: { id: orderId }, data: { paid: true, paidAt: new Date(), paystackResponse: data } });
+          await markOrderPaidAndDeductInventory(orderId, { provider: 'paystack', response: data });
           console.log('Order marked paid by metadata:', orderId);
         }
       }

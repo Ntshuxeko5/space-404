@@ -4,13 +4,13 @@ import React, { useEffect, useState } from 'react';
 import { useCartStore } from '../store/cart';
 import { TrashIcon, ShoppingBagIcon, CreditCardIcon, BanknotesIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
-import Image from 'next/image';
 
 type Product = {
   id: string;
   name: string;
   price: number;
   imageUrl?: string;
+  images?: string[];
   category?: string;
 };
 
@@ -118,13 +118,8 @@ export default function CartPage() {
                   className="flex flex-col sm:flex-row items-start sm:items-center gap-8 pb-10 border-b border-luxury-brown/10 group"
                 >
                   <Link href={`/products/${item.productId}`} className="flex-shrink-0 w-32 aspect-[3/4] bg-luxury-cream/20 overflow-hidden relative">
-                    {product.imageUrl ? (
-                      <Image 
-                        src={product.imageUrl} 
-                        alt={product.name} 
-                        fill
-                        className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500" 
-                      />
+                    {(product.images?.[0] || product.imageUrl) ? (
+                      <img src={product.images?.[0] || product.imageUrl} alt={product.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-[8px] uppercase tracking-widest text-luxury-brown/20">Pending</div>
                     )}

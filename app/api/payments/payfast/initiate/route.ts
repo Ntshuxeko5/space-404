@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../../../lib/prisma';
 import crypto from 'crypto';
+import { getAppBaseUrl } from '../../../../../lib/app-url';
 
 function generatePayfastSignature(data: Record<string, string>, passphrase?: string): string {
   const entries = Object.entries(data).sort(([a], [b]) => a.localeCompare(b));
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
 
   const merchantId = process.env.PAYFAST_MERCHANT_ID;
   const merchantKey = process.env.PAYFAST_MERCHANT_KEY;
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+  const baseUrl = getAppBaseUrl(request);
   const passphrase = process.env.PAYFAST_PASSPHRASE;
   const sandbox = process.env.PAYFAST_SANDBOX !== 'false';
 

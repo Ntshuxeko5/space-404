@@ -1,207 +1,80 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import { useCartStore } from "../../store/cart";
-import {
-  ChevronLeftIcon,
-  SparklesIcon,
-  TruckIcon,
-  ShieldCheckIcon,
-} from "@heroicons/react/24/outline";
-import Link from "next/link";
+import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import { useCartStore } from '../../store/cart';
+import { ChevronLeftIcon, SparklesIcon, TruckIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
+import type { ProductSize } from '../../types/product';
 
 type Product = {
-  id: string;
-  name: string;
-  price: number;
-  description?: string;
-  sizes: string[];
-  features?: string[];
-  imageUrl?: string;
-  category?: string;
+  id: string; name: string; price: number; description?: string; sizes: string[];
+  features?: string[]; imageUrl?: string; images?: string[]; category?: string;
+  inStock: boolean; stockBySize?: Record<string, number>;
 };
 
 export default function ProductPage() {
-  const params = useParams();
-  const id = params?.id as string;
+  const { id } = useParams<{ id: string }>();
+  const addItem = useCartStore(state => state.addItem);
   const [product, setProduct] = useState<Product | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
-  const addItem = useCartStore((state) => state.addItem) as (
-    itemId: string,
-    size: string,
-  ) => void;
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
     if (!id) return;
     setLoading(true);
-    fetch(`/api/products?id=${id}`)
-      .then((r) => r.json())
-      .then((data) => {
+    fetch(`/api/products?id=${id}`).then(response => response.json()).then(data => {
+      if (data?.id) {
         setProduct(data);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+        setSelectedImage(0);
+        setSelectedSize(null);
+      } else setProduct(null);
+    }).catch(() => setProduct(null)).finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 flex flex-col items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-luxury-red mb-4"></div>
-        <p className="text-[10px] uppercase tracking-[0.3em] text-luxury-brown/40">
-          Revealing the piece...
-        </p>
-      </div>
-    );
-  }
+  if (loading) return <div className="mx-auto max-w-6xl px-4 py-32 text-center text-xs uppercase tracking-widest text-black/40">Loading product…</div>;
+  if (!product) return <main className="mx-auto max-w-6xl px-4 py-32 text-center"><h1 className="font-serif text-3xl">Product not found</h1><Link href="/products" className="mt-5 inline-block text-xs underline">Back to collection</Link></main>;
 
-  if (!product) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 text-center">
-        <h1 className="text-2xl font-serif text-luxury-brown mb-6">
-          Piece Not Found
-        </h1>
-        <Link
-          href="/products"
-          className="text-luxury-red uppercase tracking-widest text-xs hover:underline"
-        >
-          Return to Collection
-        </Link>
-      </div>
-    );
-  }
-
-  const handleAddToCart = () => {
-    if (!selectedSize) {
-      setMessage("Choose a size before adding this piece to your bag.");
-      return;
-    }
-    addItem(product.id, selectedSize);
+  const images = product.images?.length ? product.images : product.imageUrl ? [product.imageUrl] : [];
+  const addToBag = () => {
+    if (!selectedSize) return setMessage('Choose an available size before adding this piece to your bag.');
+    addItem(product.id, selectedSize as ProductSize);
     setMessage(`${product.name} · size ${selectedSize} added to your bag.`);
   };
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-24">
-      <Link
-        href="/products"
-        className="inline-flex items-center gap-2 text-luxury-brown/40 hover:text-luxury-red transition-colors text-[10px] uppercase tracking-[0.2em] mb-12"
-      >
-        <ChevronLeftIcon className="h-3 w-3" />
-        Back to Collection
-      </Link>
+  return <main className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 sm:py-14 lg:px-12">
+    <Link href="/products" className="mb-8 inline-flex items-center gap-2 text-xs text-black/50 hover:text-black"><ChevronLeftIcon className="h-4 w-4" />Back to collection</Link>
+    <div className="grid gap-8 md:grid-cols-2 lg:gap-16">
+      <div className="min-w-0">
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#ece9e3]">{images[selectedImage] ? <img src={images[selectedImage]} alt={`${product.name}, view ${selectedImage + 1}`} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs uppercase tracking-widest text-black/35">SPACE 404</div>}{product.category && <span className="absolute right-4 top-4 bg-white/90 px-3 py-2 text-[9px] uppercase tracking-wider">{product.category}</span>}</div>
+        {images.length > 1 && <div aria-label="Product photos" className="mt-3 flex gap-2 overflow-x-auto pb-1">{images.map((image, index) => <button key={`${image}-${index}`} type="button" onClick={() => setSelectedImage(index)} aria-label={`Show product photo ${index + 1}`} aria-pressed={selectedImage === index} className={`h-20 w-16 shrink-0 overflow-hidden border-2 transition ${selectedImage === index ? 'border-black' : 'border-transparent opacity-60 hover:opacity-100'}`}><img src={image} alt="" className="h-full w-full object-cover" /></button>)}</div>}
+      </div>
+      <div className="flex flex-col">
+        <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#a62132]">SPACE 404 / {product.category || 'Collection'}</p>
+        <h1 className="mt-3 font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{product.name}</h1>
+        <p className="mt-4 text-xl">${Number(product.price).toFixed(2)}</p>
+        <p className="mt-5 border-b border-black/10 pb-7 text-sm leading-7 text-black/60">{product.description}</p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24">
-        {/* Product image */}
-        <div className="relative aspect-[3/4] bg-luxury-cream/20 overflow-hidden group">
-          {product.imageUrl ? (
-            <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover transition duration-700 hover:scale-[1.02]" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-[10px] uppercase tracking-[0.3em] text-luxury-brown/20">
-              Imagery Pending
-            </div>
-          )}
-          <div className="absolute top-6 right-6">
-            <span className="bg-white/80 backdrop-blur-sm px-4 py-2 text-[9px] uppercase tracking-[0.2em] text-luxury-brown font-bold border border-luxury-brown/10">
-              {product.category}
-            </span>
-          </div>
+        <div className="py-7">
+          <div className="mb-4 flex items-center justify-between"><h2 className="text-xs font-semibold uppercase tracking-wider">Select size</h2><span className="text-[10px] text-black/45">{selectedSize ? `Selected: ${selectedSize}` : 'Choose one to continue'}</span></div>
+          <div className="flex flex-wrap gap-2">{(product.sizes || []).map(size => {
+            const count = product.stockBySize?.[size];
+            const available = typeof count === 'number' ? count > 0 : product.inStock;
+            const selected = selectedSize === size;
+            return <button key={size} type="button" disabled={!available} aria-pressed={selected} aria-label={`${size}${available ? typeof count === 'number' ? `, ${count} in stock` : ', available' : ', sold out'}`} onClick={() => { setSelectedSize(size); setMessage(''); }} className={`flex min-h-14 min-w-14 flex-col items-center justify-center gap-1 border px-3 text-xs transition ${selected ? 'border-black bg-black text-white ring-2 ring-black ring-offset-2' : available ? 'border-black/20 bg-white text-black hover:border-black' : 'cursor-not-allowed border-black/10 bg-black/[0.03] text-black/30'}`}>
+              <span>{size}</span>{!available && <span className="text-[8px] uppercase tracking-wider line-through">Sold out</span>}{available && typeof count === 'number' && count <= 3 && <span className="text-[8px] uppercase tracking-wider text-[#a62132]">Low stock</span>}
+            </button>;
+          })}</div>
+          {selectedSize && <p aria-live="polite" className="mt-4 text-xs text-black/60">Selected size: <strong className="text-black">{selectedSize}</strong></p>}
         </div>
+        <button type="button" onClick={addToBag} disabled={!selectedSize || (typeof product.stockBySize?.[selectedSize] === 'number' ? product.stockBySize[selectedSize] <= 0 : !product.inStock)} className="w-full bg-black px-6 py-5 text-xs font-semibold uppercase tracking-[.16em] text-white transition hover:bg-[#a62132] disabled:cursor-not-allowed disabled:bg-black/25">{selectedSize && typeof product.stockBySize?.[selectedSize] === 'number' && product.stockBySize[selectedSize] <= 0 ? 'Sold out' : 'Add to bag'}</button>
+        {message && <p role="status" className="mt-3 text-center text-xs text-black/65">{message}</p>}
 
-        {/* Product details */}
-        <div className="flex flex-col">
-          <div className="mb-10 pb-10 border-b border-luxury-brown/10">
-            <h1 className="text-4xl lg:text-5xl font-serif text-luxury-brown mb-6 leading-tight">
-              {product.name}
-            </h1>
-            <p className="text-2xl font-light text-luxury-brown mb-8">
-              ${product.price.toFixed(2)}
-            </p>
-            <p className="text-luxury-brown/70 text-sm font-light leading-relaxed max-w-lg">
-              {product.description}
-            </p>
-          </div>
-
-          {/* Size selector */}
-          <div className="mb-12">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-[10px] uppercase tracking-[0.2em] text-luxury-brown font-bold">
-                Select Size
-              </h3>
-              <button className="text-[9px] uppercase tracking-widest text-luxury-brown/40 hover:text-luxury-red transition-colors">
-                Size Guide
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              {product.sizes.map((size: string) => (
-                <button
-                  key={size}
-                  className={`w-14 h-14 flex items-center justify-center text-xs transition-all duration-300 border ${
-                    selectedSize === size
-                      ? "border-luxury-brown bg-luxury-brown text-luxury-cream"
-                      : "border-luxury-brown/10 hover:border-luxury-brown text-luxury-brown"
-                  }`}
-                  onClick={() => setSelectedSize(size)}
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
-            {message && <p role="status" className="mt-4 text-sm text-black/70">{message}</p>}
-          </div>
-
-          {/* Add to cart button */}
-          <button
-            onClick={handleAddToCart}
-            className="w-full bg-luxury-brown text-luxury-cream py-6 px-10 text-[10px] font-bold uppercase tracking-[0.3em] hover:bg-luxury-red transition-all duration-500 shadow-2xl shadow-luxury-brown/20 mb-12"
-          >
-            Add to Bag
-          </button>
-
-          {/* Value Props */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-10 border-t border-luxury-brown/10">
-            <div className="flex flex-col items-center text-center">
-              <SparklesIcon className="h-5 w-5 text-luxury-red mb-3" />
-              <p className="text-[9px] uppercase tracking-widest text-luxury-brown/60">
-                Limited Release
-              </p>
-            </div>
-            <div className="flex flex-col items-center text-center">
-              <TruckIcon className="h-5 w-5 text-luxury-red mb-3" />
-              <p className="text-[9px] uppercase tracking-widest text-luxury-brown/60">
-                Global Express
-              </p>
-            </div>
-            <div className="flex flex-col items-center text-center">
-              <ShieldCheckIcon className="h-5 w-5 text-luxury-red mb-3" />
-              <p className="text-[9px] uppercase tracking-widest text-luxury-brown/60">
-                Secure Checkout
-              </p>
-            </div>
-          </div>
-
-          {/* Features */}
-          {product.features && product.features.length > 0 && (
-            <div className="mt-16 bg-luxury-cream/5 p-8 border border-luxury-brown/5">
-              <h3 className="text-[10px] uppercase tracking-[0.2em] text-luxury-brown font-bold mb-6">
-                Product Details
-              </h3>
-              <ul className="space-y-4">
-                {product.features.map((feature: string) => (
-                  <li
-                    key={feature}
-                    className="flex items-start gap-3 text-[11px] text-luxury-brown/70 font-light"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-luxury-red mt-1.5 flex-shrink-0"></span>
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
+        <div className="mt-8 grid grid-cols-3 gap-3 border-y border-black/10 py-5">{[[SparklesIcon,'Considered details'],[TruckIcon,'Shipping at checkout'],[ShieldCheckIcon,'Secure checkout']].map(([Icon, label]: any) => <div key={label as string} className="flex flex-col items-center gap-2 text-center text-[9px] uppercase leading-4 tracking-wider text-black/55"><Icon className="h-5 w-5 text-[#a62132]" />{label as string}</div>)}</div>
+        {product.features?.length ? <section className="mt-7"><h2 className="text-xs font-semibold uppercase tracking-wider">Product details</h2><ul className="mt-3 space-y-2 text-sm leading-6 text-black/60">{product.features.map(feature => <li key={feature}>— {feature}</li>)}</ul></section> : null}
       </div>
     </div>
-  );
+  </main>;
 }

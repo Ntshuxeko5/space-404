@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma';
+import { markOrderPaidAndDeductInventory } from '../../../../lib/inventory';
 
 export async function POST(request: Request) {
   const body = await request.json();
@@ -36,7 +37,11 @@ export async function POST(request: Request) {
     if (!orderId) return NextResponse.json({ error: 'Order metadata missing' }, { status: 400 });
 
     const paid = data.data.status === 'success';
-    await prisma.order.update({ where: { id: orderId }, data: { paid, paidAt: paid ? new Date() : null, paystackResponse: data } });
+    if (paid) {
+      await markOrderPaidAndDeductInventory(orderId, { provider: 'paystack', response: data });
+    } else {
+      await prisma.order.update({ where: { id: orderId }, data: { paid: false, paidAt: null, paystackResponse: data } });
+    }
 
     const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
     return NextResponse.json({ ok: true, order, raw: data, provider: 'paystack' });

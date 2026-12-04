@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '../../../lib/prisma';
 import { comparePassword, hashPassword, signToken } from '../../../lib/auth';
 import { getSupabaseUser, isInvalidSupabaseCredentials, migrateLegacyUserToSupabase, signInWithSupabase, signUpWithSupabase, verifySignupEmail } from '../../../lib/supabase-auth';
+import { getAppBaseUrl } from '../../../lib/app-url';
 
 function configuredEmails(name: string) {
   return (process.env[name] || '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean);
@@ -54,8 +55,7 @@ export async function POST(request: Request) {
       const name = typeof body.name === 'string' ? body.name.trim() : '';
       if (!email || !password || !name) return NextResponse.json({ error: 'Name, email, and password are required.' }, { status: 400 });
       if (password.length < 8) return NextResponse.json({ error: 'Use a password with at least 8 characters.' }, { status: 400 });
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || new URL(request.url).origin;
-      const session = await signUpWithSupabase(email, password, name, `${baseUrl.replace(/\/$/, '')}/auth/confirm`);
+      const session = await signUpWithSupabase(email, password, name, `${getAppBaseUrl(request)}/auth/confirm`);
       if (session.access_token) {
         return NextResponse.json({ error: 'Email confirmation must be enabled in Supabase before accounts can be created.' }, { status: 503 });
       }

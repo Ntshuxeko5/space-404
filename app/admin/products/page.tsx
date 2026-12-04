@@ -1,12 +1,15 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 
 type Product = {
   id: string;
   name: string;
   price: number;
+  images?: string[];
+  imageUrl?: string;
+  sizes?: string[];
+  stockBySize?: Record<string, number>;
 };
 
 type Collection = {
@@ -32,7 +35,8 @@ export default function AdminProductsPage() {
   }, []);
 
   async function load() {
-    const res = await fetch('/api/products');
+    const token = localStorage.getItem('token');
+    const res = await fetch('/api/products', { headers: { Authorization: token ? `Bearer ${token}` : '' } });
     const j = await res.json();
     if (j.items) setProducts(j.items); else if (Array.isArray(j)) setProducts(j); else setProducts(j.products||[]);
   }
@@ -48,6 +52,7 @@ export default function AdminProductsPage() {
     try {
       const res = await fetch('/api/uploads', {
         method: 'POST',
+        headers: { Authorization: `Bearer ${localStorage.getItem('token') || ''}` },
         body: formData,
       });
       const data = await res.json();
@@ -78,10 +83,12 @@ export default function AdminProductsPage() {
         name, 
         price: parseFloat(price), 
         category, 
-        sizes: ['S', 'M', 'L', 'XL'], 
-        imageUrl: imageUrl || '/images/placeholder.jpg', 
+        sizes: ['S', 'M', 'L', 'XL'],
+        stockBySize: { S: 0, M: 0, L: 0, XL: 0 },
+        images: imageUrl ? [imageUrl] : [],
+        imageUrl,
         description, 
-        inStock: true, 
+        inStock: false,
         features: [], 
         collectionIds: selected 
       }) 
@@ -113,28 +120,34 @@ export default function AdminProductsPage() {
         <div className="lg:col-span-8">
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="p-6 border-b bg-gray-50/50">
-              <h2 className="font-semibold text-gray-800">Active Products</h2>
+              <h2 className="font-semibold text-gray-800">Product inventory</h2>
             </div>
             <div className="divide-y">
               {products.length === 0 ? (
                 <div className="p-10 text-center text-gray-400">No products found</div>
-              ) : products.map(p=> (
+              ) : products.map(p=> {
+                const quantities = Object.values(p.stockBySize || {});
+                const totalUnits = quantities.reduce((sum, qty) => sum + qty, 0);
+                const lowStock = quantities.some(qty => qty > 0 && qty <= 3);
+                return (
                 <div key={p.id} className="p-6 flex items-center justify-between hover:bg-gray-50 transition-colors">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-16 bg-gray-100 rounded overflow-hidden flex-shrink-0">
-                      {/* We'd show real image here if available in the list view */}
-                      <div className="w-full h-full flex items-center justify-center text-[8px] text-gray-300 uppercase font-bold">Piece</div>
+                      {(p.images?.[0] || p.imageUrl) ? <img src={p.images?.[0] || p.imageUrl} alt="" className="h-full w-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-[8px] text-gray-300 uppercase font-bold">Piece</div>}
                     </div>
                     <div>
                       <div className="font-semibold text-gray-900">{p.name}</div>
                       <div className="text-sm text-gray-500 font-mono">${p.price.toFixed(2)}</div>
+                        <div className="mt-1 text-[10px] uppercase tracking-wider text-gray-500">{quantities.length ? `${totalUnits} units` : 'Stock not counted'} · {p.images?.length || (p.imageUrl ? 1 : 0)} photos</div>
+                        {quantities.length > 0 && totalUnits === 0 && <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-red-700">Sold out</div>}
+                        {lowStock && <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700">Running low</div>}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <Link href={`/admin/products/${p.id}`} className="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-white hover:border-black transition-all">Edit</Link>
                   </div>
                 </div>
-              ))}
+              ); })}
             </div>
           </div>
         </div>
@@ -175,18 +188,13 @@ export default function AdminProductsPage() {
                 <div className="mt-1 flex flex-col items-center p-6 border-2 border-dashed border-gray-200 rounded-xl hover:border-gray-300 transition-colors">
                   {imageUrl ? (
                     <div className="relative w-full aspect-[3/4] rounded-lg overflow-hidden group">
-                      <Image 
-                        src={imageUrl} 
-                        alt="Preview" 
-                        fill 
-                        className="object-cover" 
-                      />
+                      <img src={imageUrl} alt="Product preview" className="h-full w-full object-cover" />
                       <button onClick={()=>setImageUrl('')} className="absolute inset-0 bg-black/40 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity font-bold text-xs uppercase tracking-widest z-10">Remove</button>
                     </div>
                   ) : (
                     <div className="text-center">
                       <div className="text-sm text-gray-500 mb-2">{uploading ? 'Uploading...' : 'Upload product shot'}</div>
-                      <input type="file" onChange={handleUpload} disabled={uploading} className="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-black file:text-white hover:file:bg-gray-800 cursor-pointer" />
+                      <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={handleUpload} disabled={uploading} className="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-black file:text-white hover:file:bg-gray-800 cursor-pointer" />
                     </div>
                   )}
                 </div>

@@ -19,14 +19,17 @@ Set the required environment variables in `.env` (and in Vercel for every deploy
 - `SUPERUSER_EMAILS`: Comma-separated list of superuser email addresses. Superusers also have admin access.
 - Payment provider keys used by your selected checkout provider.
 
-### Supabase Auth and Resend email verification
+### Supabase Auth, verification emails, and product images
 
 Customer passwords and email verification are handled by Supabase Auth. Set these project settings before accepting signups:
 
-1. In Supabase Authentication settings, enable email confirmations and add `<NEXT_PUBLIC_BASE_URL>/auth/confirm` to the allowed redirect URLs. Set the Site URL to the production URL.
-2. Verify your sending domain in Resend. In Supabase Authentication > SMTP Settings, enable custom SMTP and use `smtp.resend.com`, port `465` (or `587`), username `resend`, and your Resend API key as the password. Set the sender to an address on the verified domain.
-3. Keep the Supabase **Confirm signup** email template's confirmation link as `{{ .ConfirmationURL }}`. The signup request redirects back to `/auth/confirm`, where the app exchanges the verified Supabase session for its application session.
-4. Set the Supabase URL, publishable key, and secret key in Vercel, along with `JWT_SECRET`, `NEXT_PUBLIC_BASE_URL`, and the admin email allowlists. Redeploy after saving the variables.
+1. In Supabase Authentication settings, enable email confirmations and add your production site's `/auth/confirm` URL to the allowed redirect URLs. Set the Site URL to the production URL. Registration ignores a stale localhost `NEXT_PUBLIC_BASE_URL` in production and falls back to the current request origin, but the Vercel variable should still be set to the canonical site URL.
+2. In Supabase Authentication > SMTP Settings, enable custom SMTP and enter the credentials for your provider. For Google SMTP use `smtp.gmail.com`, port `465` or `587`, the full Google address as username, an App Password, and that same address as the sender. For Google Workspace, Supabase's guidance requires the sender and SMTP username to be the Workspace admin email.
+3. To brand the verification email, set its subject to `Confirm your SPACE 404 account` and paste `emails/confirm-signup.html` into Supabase Authentication > Email Templates > Confirm signup. Keep the confirmation link placeholder as `{{ .ConfirmationURL }}`. The app handles the verified callback at `/auth/confirm`.
+4. Set the Supabase URL, publishable key, secret key, `JWT_SECRET`, canonical `NEXT_PUBLIC_BASE_URL`, and admin email allowlists in Vercel, then redeploy.
+5. Create a **public** Supabase Storage bucket named `product-images`, or set `SUPABASE_STORAGE_BUCKET` to a different bucket name in Vercel. The admin image upload API writes there because Vercel's local filesystem is not persistent. The configured Supabase secret key is used server-side for uploads and must never be exposed with a `NEXT_PUBLIC_` prefix.
+
+The product gallery and per-size stock fields require the `20261204120000_product_gallery_and_inventory` Prisma migration. Apply it to Supabase with `npx prisma migrate deploy` before deploying this version. Product images are stored in the `images` array; `imageUrl` remains synchronized to the first gallery image for compatibility. Stock counts are deducted after verified successful payment. New products start with zero units at each size; open a product's Edit page and set counts before making it available to shoppers.
 
 The Admin login page and customer login page both use `/api/auth?action=login`. Admin access is assigned only to addresses in `ADMIN_EMAILS` or `SUPERUSER_EMAILS`, plus legacy database users already marked as admins. A legacy account's old password is verified once against the existing Prisma hash; the account is then moved to Supabase and must verify its email before it can sign in. Public signup never grants administrative privileges.
 

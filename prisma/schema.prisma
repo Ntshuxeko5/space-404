@@ -19,42 +19,45 @@ model User {
 }
 
 model Product {
-  id          String   @id @default(uuid())
-  name        String
-  description String
-  price       Float
-  imageUrl    String
-  category    String
-  sizes       String[]
-  inStock     Boolean  @default(true)
-  features    String[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  orderItems  OrderItem[]
+  id                 String              @id @default(uuid())
+  name               String
+  description        String
+  price              Float
+  imageUrl           String
+  images             String[]            @default([])
+  category           String
+  sizes              String[]
+  stockBySize        Json                @default("{}")
+  inStock            Boolean             @default(true)
+  features           String[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  orderItems         OrderItem[]
   productCollections ProductCollection[]
 }
 
 model Order {
-  id               String   @id @default(uuid())
-  user             User?    @relation(fields: [userId], references: [id])
-  userId           String?
-  items            OrderItem[]
-  total            Float
-  paymentProvider  String?  @default("paystack")
-  paystackRef      String?
-  payfastToken     String?
-  payfastMp        String?
-  paid             Boolean  @default(false)
-  paidAt           DateTime?
-  paystackResponse Json?
-  payfastResponse  Json?
-  customerEmail    String?
-  status           String   @default("pending")
-  createdAt        DateTime @default(now())
+  id                  String      @id @default(uuid())
+  user                User?       @relation(fields: [userId], references: [id])
+  userId              String?
+  items               OrderItem[]
+  total               Float
+  paymentProvider     String?     @default("paystack")
+  paystackRef         String?
+  payfastToken        String?
+  payfastMp           String?
+  paid                Boolean     @default(false)
+  paidAt              DateTime?
+  inventoryDeductedAt DateTime?
+  paystackResponse    Json?
+  payfastResponse     Json?
+  customerEmail       String?
+  status              String      @default("pending")
+  createdAt           DateTime    @default(now())
 }
 
 model OrderItem {
-  id        String   @id @default(uuid())
+  id        String  @id @default(uuid())
   order     Order   @relation(fields: [orderId], references: [id])
   orderId   String
   product   Product @relation(fields: [productId], references: [id])
@@ -65,21 +68,21 @@ model OrderItem {
 }
 
 model Collection {
-  id          String   @id @default(uuid())
-  name        String
-  slug        String   @unique
-  description String?
-  createdAt   DateTime @default(now())
+  id                 String              @id @default(uuid())
+  name               String
+  slug               String              @unique
+  description        String?
+  createdAt          DateTime            @default(now())
   productCollections ProductCollection[]
 }
 
 model ProductCollection {
-  id           String   @id @default(uuid())
-  product      Product  @relation(fields: [productId], references: [id])
+  id           String     @id @default(uuid())
+  product      Product    @relation(fields: [productId], references: [id])
   productId    String
   collection   Collection @relation(fields: [collectionId], references: [id])
   collectionId String
-  createdAt    DateTime @default(now())
+  createdAt    DateTime   @default(now())
 
   @@unique([productId, collectionId])
 }

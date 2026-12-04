@@ -1,6 +1,6 @@
 export type ProductCategory = 'Space Suits' | 'Cosmic Casual' | 'Galactic Accessories';
 
-export type ProductSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL';
+export type ProductSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'One Size';
 
 export interface Product {
   id: string;

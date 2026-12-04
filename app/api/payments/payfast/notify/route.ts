@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../../../lib/prisma';
 import crypto from 'crypto';
+import { markOrderPaidAndDeductInventory } from '../../../../../lib/inventory';
 
 const PAYFAST_IPS = [
   '41.74.179.185',
@@ -174,16 +175,15 @@ export async function POST(request: Request) {
     }
 
     const paid = paymentStatus === 'COMPLETE';
-    await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        paid,
-        paidAt: paid ? new Date() : null,
-        payfastToken: pfToken,
-        payfastResponse: data as any,
-        status: paid ? 'paid' : paymentStatus.toLowerCase(),
-      },
-    });
+    if (paid) {
+      await markOrderPaidAndDeductInventory(orderId, { provider: 'payfast', response: data });
+      await prisma.order.update({ where: { id: orderId }, data: { payfastToken: pfToken } });
+    } else {
+      await prisma.order.update({
+        where: { id: orderId },
+        data: { paid: false, paidAt: null, payfastToken: pfToken, payfastResponse: data as any, status: paymentStatus.toLowerCase() },
+      });
+    }
 
     return new NextResponse('OK', { status: 200 });
   } catch (err: any) {
