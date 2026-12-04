@@ -11,6 +11,17 @@ const IMAGE_TYPES: Record<string, string> = {
 // Leave room for multipart overhead under Vercel's serverless request-body limit.
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
+function isElevatedSupabaseKey(key: string) {
+  if (key.startsWith('sb_secret_')) return true;
+  if (key.startsWith('sb_publishable_')) return false;
+  try {
+    const payload = JSON.parse(Buffer.from(key.split('.')[1] || '', 'base64url').toString('utf8'));
+    return payload.role === 'service_role';
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
@@ -30,10 +41,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Each image must be 4 MB or smaller. Resize large photos and try again.' }, { status: 413 });
     }
 
-    const supabaseUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
-    const secretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const supabaseUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/$/, '');
+    const secretKey = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
     if (!supabaseUrl || !secretKey) {
       return NextResponse.json({ error: 'Product image storage is not configured. Add the server-side Supabase secret key.' }, { status: 503 });
+    }
+    if (!isElevatedSupabaseKey(secretKey)) {
+      return NextResponse.json({ error: 'Storage uploads require a Supabase sb_secret_ key or legacy service_role key. A publishable/anon key cannot upload files.' }, { status: 503 });
     }
 
     const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'product-images';
@@ -53,7 +67,11 @@ export async function POST(request: Request) {
     if (!upload.ok) {
       const details = await upload.json().catch(() => ({}));
       console.error('Supabase Storage upload failed:', upload.status, details.message || details.error || 'Unknown storage error');
-      return NextResponse.json({ error: details.message || details.error || 'Image upload failed. Check the Supabase Storage bucket and permissions.' }, { status: 502 });
+      const storageMessage = details.message || details.error || '';
+      if (/row.level security/i.test(storageMessage)) {
+        return NextResponse.json({ error: 'Supabase Storage rejected this upload. Check that Vercel SUPABASE_SECRET_KEY is the project sb_secret_ key (not the publishable key), then redeploy.' }, { status: 502 });
+      }
+      return NextResponse.json({ error: storageMessage || 'Image upload failed. Check the Supabase Storage bucket and permissions.' }, { status: 502 });
     }
 
     const url = `${supabaseUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}/${objectPath}`;
