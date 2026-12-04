@@ -122,14 +122,14 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-luxury-brown py-5 text-[10px] font-bold uppercase tracking-[0.3em] text-shadow-white shadow-xl shadow-black/20 transition-all duration-300 hover:bg-luxury-red disabled:opacity-50"
+            className="w-full bg-luxury-brown py-5 text-[10px] font-bold uppercase tracking-[0.3em] text-white shadow-xl shadow-black/20 transition-all duration-300 hover:bg-luxury-red disabled:opacity-50"
           >
             {loading ? "Verifying..." : "Authorize Access"}
           </button>
         </form>
 
         <div className="mt-12 border-t border-white/10 pt-10 text-center">
-          <p className="mb-4 text-[10px] uppercase tracking-widest text-shadow-white">
+          <p className="mb-4 text-[10px] uppercase tracking-widest text-white">
             New to the vault?
           </p>
           <Link
