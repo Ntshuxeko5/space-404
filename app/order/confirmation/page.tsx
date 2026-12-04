@@ -3,6 +3,7 @@
 import React, { useEffect, useState, Suspense, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { formatZar } from '../../../lib/currency';
 import { CheckCircleIcon, MagnifyingGlassIcon, ShoppingBagIcon } from '@heroicons/react/24/outline';
 
 function OrderConfirmationContent() {
@@ -112,7 +113,7 @@ function OrderConfirmationContent() {
                 <div className={`px-4 py-1.5 text-[9px] uppercase tracking-widest font-bold border ${
                   order.paid ? 'bg-green-50 text-green-700 border-green-200' : 'bg-orange-50 text-orange-700 border-orange-200'
                 }`}>
-                  {order.paid ? 'Payment Verified' : 'Pending Verification'}
+                  {order.paid ? (order.status || 'paid').replaceAll('_', ' ') : 'Payment pending'}
                 </div>
               </div>
 
@@ -120,25 +121,28 @@ function OrderConfirmationContent() {
                 {order.items?.map((it: any) => (
                   <div key={it.id} className="flex justify-between items-center text-xs">
                     <div>
-                      <p className="text-luxury-brown font-medium">{it.productId}</p>
+                      <p className="text-luxury-brown font-medium">{it.product?.name || it.productId}</p>
                       <p className="text-[9px] uppercase tracking-widest text-luxury-brown/40 mt-1">Size: {it.size || '—'} · Qty: {it.quantity}</p>
                     </div>
-                    <p className="text-luxury-brown font-light">${(it.price * it.quantity).toFixed(2)}</p>
+                    <p className="text-luxury-brown font-light">{formatZar(it.price * it.quantity)}</p>
                   </div>
                 ))}
               </div>
 
+              {order.trackingNumber && <div className="mt-7 border-l-2 border-luxury-red bg-luxury-cream/10 px-5 py-4"><p className="text-xs font-bold uppercase tracking-wider">Shipment tracking</p><p className="mt-2 text-sm">{order.trackingCarrier || 'Carrier'} · {order.trackingNumber}</p>{order.shippedAt && <p className="mt-1 text-[10px] text-luxury-brown/50">Shipped {new Date(order.shippedAt).toLocaleDateString()}</p>}</div>}
+              {order.shippingAddress1 && <div className="mt-6 border-t border-luxury-brown/10 pt-5"><p className="text-[9px] font-bold uppercase tracking-widest text-luxury-brown/45">Delivery address</p><p className="mt-2 text-xs leading-5">{order.shippingName}<br />{order.shippingAddress1}{order.shippingAddress2 ? `, ${order.shippingAddress2}` : ''}<br />{[order.shippingCity, order.shippingRegion, order.shippingPostalCode, order.shippingCountry].filter(Boolean).join(', ')}</p></div>}
+
               <div className="border-t border-luxury-brown/10 pt-6 space-y-4">
                 <div className="flex justify-between text-[10px] uppercase tracking-widest">
                   <p className="text-luxury-brown/40">Acquisition Total</p>
-                  <p className="text-luxury-brown font-bold text-lg">${order.total.toFixed(2)}</p>
+                  <p className="text-luxury-brown font-bold text-lg">{formatZar(order.total)}</p>
                 </div>
               </div>
 
               <div className="mt-12 flex flex-col items-center gap-6">
                 <p className="text-[9px] text-center text-luxury-brown/40 uppercase tracking-[0.2em] leading-relaxed">
-                  A confirmation email has been dispatched to {order.customerEmail || 'your registered address'}.<br />
-                  For inquiries, please reference your unique acquisition ID.
+                  Order updates and tracking details are shown here and in your account.<br />
+                  For inquiries, reference your unique order ID.
                 </p>
                 <Link href="/products" className="text-luxury-red uppercase tracking-widest text-[10px] hover:underline font-bold">
                   Continue Exploration

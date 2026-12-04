@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useCartStore } from '../../store/cart';
+import { formatZar } from '../../../lib/currency';
 import { ChevronLeftIcon, SparklesIcon, TruckIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 import type { ProductSize } from '../../types/product';
 
@@ -54,7 +55,7 @@ export default function ProductPage() {
       <div className="flex flex-col">
         <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#a62132]">SPACE 404 / {product.category || 'Collection'}</p>
         <h1 className="mt-3 font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{product.name}</h1>
-        <p className="mt-4 text-xl">${Number(product.price).toFixed(2)}</p>
+        <p className="mt-4 text-xl">{formatZar(Number(product.price))}</p>
         <p className="mt-5 border-b border-black/10 pb-7 text-sm leading-7 text-black/60">{product.description}</p>
 
         <div className="py-7">

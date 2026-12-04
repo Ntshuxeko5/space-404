@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { formatZar } from '../../../lib/currency';
 
 type Product = {
   id: string;
@@ -137,7 +138,7 @@ export default function AdminProductsPage() {
                     </div>
                     <div>
                       <div className="font-semibold text-gray-900">{p.name}</div>
-                      <div className="text-sm text-gray-500 font-mono">${p.price.toFixed(2)}</div>
+                      <div className="text-sm text-gray-500 font-mono">{formatZar(p.price)}</div>
                         <div className="mt-1 text-[10px] uppercase tracking-wider text-gray-500">{quantities.length ? `${totalUnits} units` : 'Stock not counted'} · {p.images?.length || (p.imageUrl ? 1 : 0)} photos</div>
                         {quantities.length > 0 && totalUnits === 0 && <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-red-700">Sold out</div>}
                         {lowStock && <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-amber-700">Running low</div>}
@@ -164,8 +165,8 @@ export default function AdminProductsPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-widest text-gray-400 mb-1.5">Price (USD)</label>
-                  <input value={price} onChange={(e)=>setPrice(e.target.value)} placeholder="250.00" className="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:border-black transition-colors text-sm" />
+                  <label className="block text-xs font-bold uppercase tracking-widest text-gray-400 mb-1.5">Price (ZAR)</label>
+                  <input type="number" min="0" step="0.01" value={price} onChange={(e)=>setPrice(e.target.value)} placeholder="250.00" className="w-full p-3 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:border-black transition-colors text-sm" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-widest text-gray-400 mb-1.5">Category</label>

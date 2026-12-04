@@ -10,12 +10,13 @@ export async function POST(request: Request) {
     const signature = request.headers.get('x-paystack-signature') || '';
     const bodyText = await request.text();
 
-    if (secret) {
-      const hash = crypto.createHmac('sha512', secret).update(bodyText).digest('hex');
-      if (hash !== signature) {
-        console.warn('Invalid paystack signature');
-        return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
-      }
+    if (!secret || !signature) return NextResponse.json({ error: 'Webhook authentication is not configured.' }, { status: 503 });
+    const hash = crypto.createHmac('sha512', secret).update(bodyText).digest('hex');
+    const received = Buffer.from(signature);
+    const expected = Buffer.from(hash);
+    if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) {
+      console.warn('Invalid paystack signature');
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
     }
 
     const payload = JSON.parse(bodyText);
@@ -28,7 +29,8 @@ export async function POST(request: Request) {
       if (reference) {
         // find order with this reference
         const order = await prisma.order.findFirst({ where: { paystackRef: reference } });
-        if (order && !order.paid) {
+        const validZarAmount = order && Number(data.amount) === Math.round(order.total * 100) && data.currency === 'ZAR';
+        if (order && !order.paid && validZarAmount) {
           await markOrderPaidAndDeductInventory(order.id, { provider: 'paystack', response: data });
           console.log('Order marked paid:', order.id);
         }
@@ -38,7 +40,8 @@ export async function POST(request: Request) {
       const orderId = data.metadata?.orderId;
       if (orderId) {
         const existing = await prisma.order.findUnique({ where: { id: orderId } });
-        if (existing && !existing.paid) {
+        const validZarAmount = existing && Number(data.amount) === Math.round(existing.total * 100) && data.currency === 'ZAR';
+        if (existing && !existing.paid && validZarAmount) {
           await markOrderPaidAndDeductInventory(orderId, { provider: 'paystack', response: data });
           console.log('Order marked paid by metadata:', orderId);
         }

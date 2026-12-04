@@ -4,6 +4,7 @@ import React, { useEffect, useState, Suspense, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
+import { formatZar } from '../../../lib/currency';
 
 function PaymentReturnContent() {
   const search = useSearchParams();
@@ -119,7 +120,7 @@ function PaymentReturnContent() {
               </div>
               <div className="flex justify-between text-[10px] uppercase tracking-widest">
                 <span className="text-luxury-brown/40">Amount</span>
-                <span className="text-luxury-brown font-bold">${order.total.toFixed(2)}</span>
+                <span className="text-luxury-brown font-bold">{formatZar(order.total)}</span>
               </div>
             </div>
 

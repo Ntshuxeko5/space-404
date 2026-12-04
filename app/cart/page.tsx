@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useCartStore } from '../store/cart';
 import { TrashIcon, ShoppingBagIcon, CreditCardIcon, BanknotesIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
+import { formatZar } from '../../lib/currency';
 
 type Product = {
   id: string;
@@ -22,6 +23,7 @@ export default function CartPage() {
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<'paystack' | 'payfast'>('paystack');
+  const [shippingDetails, setShippingDetails] = useState({ name: '', phone: '', address1: '', address2: '', city: '', region: '', postalCode: '', country: 'South Africa' });
 
   const isAuthenticated = typeof window !== 'undefined' && !!localStorage.getItem('token');
 
@@ -148,7 +150,7 @@ export default function CartPage() {
                       </div>
                       
                       <p className="text-lg font-light text-luxury-brown w-24 text-right">
-                        ${(product.price * item.quantity).toFixed(2)}
+                        {formatZar(product.price * item.quantity)}
                       </p>
                       
                       <button
@@ -172,18 +174,18 @@ export default function CartPage() {
             <div className="space-y-6">
               <div className="flex justify-between text-xs uppercase tracking-widest">
                 <p className="text-luxury-brown/50">Subtotal</p>
-                <p className="text-luxury-brown font-bold">${subtotal.toFixed(2)}</p>
+                <p className="text-luxury-brown font-bold">{formatZar(subtotal)}</p>
               </div>
               <div className="flex justify-between text-xs uppercase tracking-widest">
                 <p className="text-luxury-brown/50">Shipping</p>
                 <p className="text-luxury-brown font-bold">
-                  {shipping === 0 ? 'Complimentary' : `$${shipping.toFixed(2)}`}
+                  {shipping === 0 ? 'Complimentary' : formatZar(shipping)}
                 </p>
               </div>
               <div className="border-t border-luxury-brown/10 pt-6">
                 <div className="flex justify-between mb-10">
                   <p className="text-lg font-serif text-luxury-brown">Total</p>
-                  <p className="text-2xl font-light text-luxury-brown">${total.toFixed(2)}</p>
+                  <p className="text-2xl font-light text-luxury-brown">{formatZar(total)}</p>
                 </div>
               </div>
               
@@ -202,6 +204,16 @@ export default function CartPage() {
                     />
                   </div>
                 )}
+
+                <div className="space-y-4 border-y border-luxury-brown/10 py-6">
+                  <div><h3 className="text-xs font-bold uppercase tracking-widest text-luxury-brown">Delivery details</h3><p className="mt-1 text-[10px] text-luxury-brown/45">We need an address to deliver your order.</p></div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {([
+                      ['name', 'Full name'], ['phone', 'Phone'], ['address1', 'Address line 1'], ['address2', 'Address line 2 (optional)'],
+                      ['city', 'City'], ['region', 'Province / region'], ['postalCode', 'Postal code'], ['country', 'Country'],
+                    ] as const).map(([key, label]) => <label key={key} className="block text-[9px] font-semibold uppercase tracking-wider text-luxury-brown/55">{label}<input required={key !== 'address2'} readOnly={key === 'country'} value={shippingDetails[key]} onChange={event => setShippingDetails(current => ({ ...current, [key]: event.target.value }))} autoComplete={key === 'name' ? 'name' : key === 'phone' ? 'tel' : key === 'address1' ? 'address-line1' : key === 'address2' ? 'address-line2' : key === 'postalCode' ? 'postal-code' : key === 'country' ? 'country-name' : 'address-level2'} className="mt-1 w-full border border-luxury-brown/15 bg-white p-3 text-xs text-black outline-none focus:border-luxury-red read-only:bg-black/[0.03]" /></label>)}
+                  </div>
+                </div>
 
                 <div>
                   <label className="block text-[10px] uppercase tracking-[0.2em] text-luxury-brown/50 mb-4 font-bold">
@@ -247,17 +259,17 @@ export default function CartPage() {
                       const res = await fetch('/api/orders', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', Authorization: token ? `Bearer ${token}` : '' },
-                        body: JSON.stringify({ items: items, total, customerEmail: isAuthenticated ? undefined : email }),
+                        body: JSON.stringify({ items, customerEmail: isAuthenticated ? undefined : email, shipping: shippingDetails }),
                       });
                       const order = await res.json();
                       if (!order.id) throw new Error(order.error || 'Order creation failed');
 
-                      const emailForPayment = isAuthenticated ? (order.customerEmail || '') : email;
+                      const emailForPayment = order.customerEmail;
                       const endpoint = paymentMethod === 'payfast' ? '/api/payments/payfast/initiate' : '/api/payments/initiate';
                       const payRes = await fetch(endpoint, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ orderId: order.id, email: emailForPayment, amount: total }),
+                        body: JSON.stringify({ orderId: order.id, email: emailForPayment, amount: order.total }),
                       });
                       const payData = await payRes.json();
                       const redirectUrl = payData.authorization_url || payData.redirect_url;
@@ -280,7 +292,7 @@ export default function CartPage() {
                 </button>
                 
                 <p className="text-[9px] text-center text-luxury-brown/40 uppercase tracking-widest leading-relaxed">
-                  Payments secured via {paymentMethod === 'payfast' ? 'PayFast' : 'Paystack'}.<br />Global delivery within 5-7 business days.
+                  Payments secured via {paymentMethod === 'payfast' ? 'PayFast' : 'Paystack'} in ZAR.<br />Delivery currently available within South Africa.
                 </p>
               </div>
             </div>

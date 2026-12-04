@@ -52,6 +52,18 @@ model Order {
   paystackResponse    Json?
   payfastResponse     Json?
   customerEmail       String?
+  shippingName        String?
+  shippingPhone       String?
+  shippingAddress1    String?
+  shippingAddress2    String?
+  shippingCity        String?
+  shippingRegion      String?
+  shippingPostalCode  String?
+  shippingCountry     String?
+  trackingCarrier     String?
+  trackingNumber      String?
+  shippedAt           DateTime?
+  deliveredAt         DateTime?
   status              String      @default("pending")
   createdAt           DateTime    @default(now())
 }

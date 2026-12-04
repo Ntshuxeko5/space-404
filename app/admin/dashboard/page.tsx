@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { formatZar } from '../../../lib/currency';
 import { 
   ShoppingBagIcon, 
   TagIcon, 
@@ -95,7 +96,7 @@ export default function AdminDashboard() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
         {[
-          { label: 'Total Revenue', value: `$${stats.revenue.toFixed(2)}`, icon: ArrowTrendingUpIcon, color: 'text-green-600', bg: 'bg-green-50' },
+          { label: 'Total Revenue', value: formatZar(stats.revenue), icon: ArrowTrendingUpIcon, color: 'text-green-600', bg: 'bg-green-50' },
           { label: 'Active Pieces', value: stats.products, icon: TagIcon, color: 'text-blue-600', bg: 'bg-blue-50' },
           { label: 'Collections', value: stats.collections, icon: ShoppingBagIcon, color: 'text-purple-600', bg: 'bg-purple-50' },
           { label: 'Total Orders', value: stats.orders, icon: UsersIcon, color: 'text-orange-600', bg: 'bg-orange-50' },
@@ -115,6 +116,10 @@ export default function AdminDashboard() {
         <div className="lg:col-span-2 space-y-6">
           <h2 className="text-lg font-bold text-gray-900">Inventory Overview</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Link href="/admin/orders" className="group p-8 bg-[#a62132] text-white rounded-2xl hover:bg-black transition-all flex flex-col justify-between aspect-video shadow-xl shadow-black/10">
+              <ShoppingBagIcon className="h-8 w-8 text-white/60 group-hover:text-white transition-colors" />
+              <div><p className="text-xl font-bold mb-1">Orders & tracking</p><p className="text-sm text-white/65">Review payments and manage fulfillment</p></div>
+            </Link>
             <Link href="/admin/products" className="group p-8 bg-black text-white rounded-2xl hover:bg-gray-900 transition-all flex flex-col justify-between aspect-video shadow-xl shadow-black/10">
               <TagIcon className="h-8 w-8 text-gray-400 group-hover:text-white transition-colors" />
               <div>

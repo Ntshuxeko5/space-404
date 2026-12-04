@@ -21,7 +21,7 @@ export default function Header() {
   return (
     <>
       <div className="bg-black px-4 py-2 text-center text-[10px] font-medium tracking-[0.12em] text-white sm:text-xs">
-        Complimentary shipping on orders over $500
+        Complimentary South African delivery on orders over R500
       </div>
       <header className="sticky top-0 z-40 border-b border-black/10 bg-[#f8f7f4]/95 text-black backdrop-blur-md">
         <nav aria-label="Main navigation" className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12">

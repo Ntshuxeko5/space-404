@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useUserStore } from '../store/user';
+import { formatZar } from '../../lib/currency';
 import { 
   ShoppingBagIcon, 
   ChevronRightIcon, 
@@ -124,12 +125,12 @@ export default function AccountPage() {
                       <span className={`text-[9px] uppercase tracking-widest font-bold px-3 py-1 border ${
                         order.paid ? 'bg-green-50 text-green-700 border-green-200' : 'bg-orange-50 text-orange-700 border-orange-200'
                       }`}>
-                        {order.paid ? 'Secured' : 'Pending Verification'}
+                        {order.status?.replaceAll('_', ' ') || (order.paid ? 'Paid' : 'Payment pending')}
                       </span>
                     </div>
                     <div className="text-right sm:text-left">
                       <p className="text-[9px] uppercase tracking-widest text-luxury-brown/40 mb-1">Total Value</p>
-                      <p className="text-sm font-bold text-luxury-brown">${order.total.toFixed(2)}</p>
+                      <p className="text-sm font-bold text-luxury-brown">{formatZar(order.total)}</p>
                     </div>
                   </div>
 
@@ -139,14 +140,16 @@ export default function AccountPage() {
                         <div className="flex items-center gap-4">
                           <div className="w-8 h-10 bg-luxury-cream/20 flex-shrink-0"></div>
                           <div>
-                            <p className="text-xs font-medium text-luxury-brown">{item.productId}</p>
+                            <p className="text-xs font-medium text-luxury-brown">{item.product?.name || item.productId}</p>
                             <p className="text-[9px] uppercase tracking-widest text-luxury-brown/40 mt-0.5">Size: {item.size} · Qty: {item.quantity}</p>
                           </div>
                         </div>
-                        <p className="text-xs text-luxury-brown/60">${(item.price * item.quantity).toFixed(2)}</p>
+                        <p className="text-xs text-luxury-brown/60">{formatZar(item.price * item.quantity)}</p>
                       </div>
                     ))}
                   </div>
+
+                  {order.trackingNumber && <div className="mt-5 border-l-2 border-[#a62132] bg-[#f8f7f4] px-4 py-3 text-xs"><p className="font-semibold">On its way · {order.trackingCarrier || 'Carrier'}</p><p className="mt-1 text-black/55">Tracking number: {order.trackingNumber}</p></div>}
 
                   <div className="mt-8 pt-6 border-t border-luxury-brown/5 flex justify-end">
                     <Link 

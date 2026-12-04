@@ -27,14 +27,13 @@ export async function POST(request: Request) {
 
   const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
   if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+  if (order.paid) return NextResponse.json({ error: 'This order is already paid.' }, { status: 409 });
 
-  if (order.userId == null) {
-    if (!order.customerEmail || order.customerEmail !== email) {
-      return NextResponse.json({ error: 'Email does not match order' }, { status: 401 });
-    }
+  if (!order.customerEmail || order.customerEmail.toLowerCase() !== String(email).trim().toLowerCase()) {
+    return NextResponse.json({ error: 'Email does not match order' }, { status: 401 });
   }
 
-  if (Math.abs(order.total - amount) > 0.01) {
+  if (!Number.isFinite(amount) || Math.abs(order.total - amount) > 0.01) {
     return NextResponse.json({ error: 'Amount mismatch' }, { status: 400 });
   }
 
@@ -49,9 +48,9 @@ export async function POST(request: Request) {
     notify_url: `${baseUrl}/api/payments/payfast/notify`,
     name_first: 'Customer',
     name_last: '',
-    email_address: email,
+    email_address: order.customerEmail,
     m_payment_id: payfastMp,
-    amount: amount.toFixed(2),
+    amount: order.total.toFixed(2),
     item_name: `SPACE 404 Order ${orderId.slice(0, 8)}`,
     item_description: `Payment for SPACE 404 exclusive streetwear order #${orderId.slice(0, 8)}`,
     custom_int1: orderId,

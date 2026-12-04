@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
+import { formatZar } from '../../lib/currency';
 import { useSearchParams } from 'next/navigation';
 
 type Product = { id: string; name: string; price: number; description?: string; category?: string; sizes: string[]; imageUrl?: string };
@@ -49,7 +50,7 @@ function ProductsContent() {
     {error ? <div className="border border-red-200 bg-white p-10 text-center"><p className="text-sm text-red-800">{error}</p><button onClick={fetchProducts} className="mt-4 text-xs font-semibold underline">Try again</button></div> : products.length === 0 && !loading ? <div className="bg-white px-6 py-20 text-center"><h2 className="font-serif text-2xl">No pieces found</h2><p className="mt-2 text-sm text-black/55">Try another search or clear your filters.</p><button onClick={() => { setSearch(''); setCollection(''); setCategory(''); }} className="mt-5 text-xs font-semibold underline">Clear filters</button></div> : <div className={`grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 xl:grid-cols-4 ${loading ? 'opacity-60' : ''}`}>
       {products.map(p => <article key={p.id} className="group min-w-0">
         <Link href={`/products/${p.id}`} className="relative mb-4 block aspect-[4/5] overflow-hidden bg-[#e9e6e0]">{p.imageUrl ? <img src={p.imageUrl} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" /> : <div className="flex h-full items-center justify-center text-[10px] uppercase tracking-[.18em] text-black/35">SPACE 404</div>}<span className="absolute bottom-3 left-3 bg-white/90 px-2 py-1 text-[9px] uppercase tracking-wider">{p.category || 'SPACE 404'}</span></Link>
-        <div className="flex items-start justify-between gap-3"><div className="min-w-0"><Link href={`/products/${p.id}`} className="font-medium leading-5 hover:underline">{p.name}</Link><p className="mt-1 line-clamp-2 text-xs leading-5 text-black/50">{p.description}</p></div><span className="shrink-0 text-sm">${Number(p.price).toFixed(2)}</span></div>
+        <div className="flex items-start justify-between gap-3"><div className="min-w-0"><Link href={`/products/${p.id}`} className="font-medium leading-5 hover:underline">{p.name}</Link><p className="mt-1 line-clamp-2 text-xs leading-5 text-black/50">{p.description}</p></div><span className="shrink-0 text-sm">{formatZar(Number(p.price))}</span></div>
         <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-3"><span className="text-[10px] text-black/45">{p.sizes?.length ? `Sizes ${p.sizes.join(' · ')}` : 'View details for sizing'}</span><Link href={`/products/${p.id}`} className="text-[10px] font-semibold uppercase tracking-wider underline underline-offset-4">Choose size</Link></div>
       </article>)}
     </div>}
